@@ -19,6 +19,9 @@
   <style>
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
     .tabular { font-variant-numeric: tabular-nums; }
+    details.plan-group > summary { list-style: none; cursor: pointer; }
+    details.plan-group > summary::-webkit-details-marker { display: none; }
+    details.plan-group[open] .plan-chev { transform: rotate(180deg); }
   </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-150">
@@ -312,14 +315,14 @@
             </button>
           </div>
 
-          <!-- CHECKLIST DEL PLAN DE PAGO IA FIJADO EN EL DASHBOARD -->
+          <!-- DESPLEGABLES DEL PLAN DE PAGO IA EN EL DASHBOARD -->
           <div id="dash-plan-ia-card" class="bg-white dark:bg-zinc-900/50 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Plan de Pago Activo (<span class="q-label">Q1</span>)</h3>
-                  <p class="text-[11px] text-zinc-500">Marca cada paso cuando ya lo pagues o completes</p>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Plan de Pago por Apartados (<span class="q-label">Q1</span>)</h3>
+                  <p class="text-[11px] text-zinc-500">Abre cada apartado para ver y marcar sus pendientes con check</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-[11px]">
@@ -331,12 +334,18 @@
               </div>
             </div>
 
-            <form onsubmit="agregarPasoPlanManual(event)" class="flex items-center gap-2">
-              <input type="text" id="dash-plan-nuevo-texto" placeholder="Añadir paso manual (ej: Abonar $25 a tarjeta hoy)..." class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
+            <form onsubmit="agregarPasoPlanManual(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <select id="dash-plan-seccion-select" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs outline-none font-medium shrink-0">
+                <option value="Aparta primero">Aparta primero</option>
+                <option value="Paga / abona hoy">Paga / abona hoy</option>
+                <option value="Al cobrar quincena">Al cobrar quincena</option>
+                <option value="Compras y pendientes">Compras y pendientes</option>
+              </select>
+              <input type="text" id="dash-plan-nuevo-texto" placeholder="Añadir pendiente dentro del apartado (ej: $35 para internet)..." class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
               <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0">Añadir</button>
             </form>
 
-            <div id="dash-plan-checklist" class="space-y-2 text-xs"></div>
+            <div id="dash-plan-checklist" class="space-y-2.5 text-xs"></div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -645,7 +654,7 @@
           <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center gap-3">
               <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
-              <div><h2 class="text-sm font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Al analizar, se fija automáticamente en tu Dashboard como checklist para ir marcando.</p></div>
+              <div><h2 class="text-sm font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Al analizar, se organiza en apartados desplegables en tu Dashboard con checks adentro.</p></div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="pedirPlanIA()" class="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
@@ -659,7 +668,7 @@
               </button>
             </div>
           </div>
-          <div id="resultado-ia" class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap bg-zinc-50 dark:bg-zinc-950/80 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 min-h-[160px]">Haz clic en "Analizar" para generar tu plan y enviarlo automáticamente al Dashboard con casillas de verificación.</div>
+          <div id="resultado-ia" class="text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap bg-zinc-50 dark:bg-zinc-950/80 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 min-h-[160px]">Haz clic en "Analizar" para generar tu plan y organizarlo en apartados desplegables en el Dashboard.</div>
         </section>
 
         <!-- VISTA 7: CRM GOOGLE TASKS -->
@@ -881,10 +890,10 @@
 
     function getPlanKey() {
       const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
-      return `plan_ia_dashboard_${usr}_${quincenaActiva}`;
+      return `plan_ia_grupos_${usr}_${quincenaActiva}`;
     }
 
-    function obtenerPlanDashboard() {
+    function obtenerPlanGrupos() {
       try {
         const raw = localStorage.getItem(getPlanKey());
         const arr = raw ? JSON.parse(raw) : [];
@@ -894,41 +903,78 @@
       }
     }
 
-    function guardarPlanDashboard(items) {
+    function guardarPlanGrupos(grupos) {
       try {
-        localStorage.setItem(getPlanKey(), JSON.stringify(items));
+        localStorage.setItem(getPlanKey(), JSON.stringify(grupos));
       } catch (e) {}
       renderizarPlanDashboard();
     }
 
-    function extraerLineasPlan(textoPlan) {
-      if (!textoPlan || typeof textoPlan !== 'string') return [];
-      const limpias = textoPlan
-        .split(/\r?\n/)
-        .map(l => l.replace(/^\s*[-*•\d+.)]+\s*/, '').replace(/\*\*/g, '').trim())
-        .filter(l => l.length > 3 && !/^#{1,4}\s/.test(l));
-
-      if (limpias.length >= 2) return limpias;
-
-      return textoPlan
-        .replace(/\*\*/g, '')
-        .split(/(?<=[.!?])\s+/)
-        .map(s => s.trim())
-        .filter(s => s.length > 4);
+    function esEncabezadoApartado(linea) {
+      const t = linea.replace(/\*\*/g, '').trim();
+      if (!t) return false;
+      const patrones = [
+        /^aparta\s+primero\b/i,
+        /^apartar\s+primero\b/i,
+        /^paga\s*\/?\s*abona\s+hoy\b/i,
+        /^pagar\s*\/?\s*abonar\s+hoy\b/i,
+        /^al\s+cobrar\b/i,
+        /^liquida\b/i,
+        /^compras\s+y\s+pendientes\b/i,
+        /^resumen\b/i,
+        /^paso\s*\d+\s*:/i
+      ];
+      if (patrones.some(p => p.test(t))) return true;
+      if (t.endsWith(':') && t.length <= 70) return true;
+      return false;
     }
 
-    function importarPlanIAaDashboard(textoPlan, reemplazar = false) {
-      const lineas = extraerLineasPlan(textoPlan);
-      if (!lineas.length) return false;
+    function parsearPlanEnGrupos(textoPlan) {
+      if (!textoPlan || typeof textoPlan !== 'string') return [];
+      const lineas = textoPlan
+        .split(/\r?\n/)
+        .map(l => l.replace(/^\s*[-*•]+\s*/, '').replace(/\*\*/g, '').trim())
+        .filter(l => l.length > 1 && !/^#{1,4}\s/.test(l));
 
-      const existentes = reemplazar ? [] : obtenerPlanDashboard().filter(x => !x.hecho);
-      const nuevos = lineas.map((texto, i) => ({
-        id: `ia_${Date.now()}_${i}`,
-        texto,
-        hecho: false
-      }));
+      const grupos = [];
+      let grupoActual = null;
 
-      guardarPlanDashboard([...existentes, ...nuevos]);
+      lineas.forEach((linea, idx) => {
+        if (esEncabezadoApartado(linea)) {
+          const tituloLimpio = linea.replace(/:\s*$/, '').trim();
+          grupoActual = {
+            id: `grp_${Date.now()}_${idx}`,
+            titulo: tituloLimpio,
+            abierto: true,
+            items: []
+          };
+          grupos.push(grupoActual);
+        } else {
+          const itemLimpio = linea.replace(/^\d+[.)]\s*/, '').trim();
+          if (!grupoActual) {
+            grupoActual = {
+              id: `grp_${Date.now()}_${idx}`,
+              titulo: 'Plan de Pagos',
+              abierto: true,
+              items: []
+            };
+            grupos.push(grupoActual);
+          }
+          grupoActual.items.push({
+            id: `itm_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+            texto: itemLimpio,
+            hecho: false
+          });
+        }
+      });
+
+      return grupos.filter(g => g.items.length > 0 || g.titulo);
+    }
+
+    function importarPlanIAaDashboard(textoPlan) {
+      const nuevosGrupos = parsearPlanEnGrupos(textoPlan);
+      if (!nuevosGrupos.length) return false;
+      guardarPlanGrupos(nuevosGrupos);
       return true;
     }
 
@@ -939,43 +985,80 @@
         navegar('ia', 'Planificador IA · Gemini');
         return;
       }
-      const ok = importarPlanIAaDashboard(textoActual, false);
-      if (ok) {
+      if (importarPlanIAaDashboard(textoActual)) {
         navegar('dashboard', 'Panel Financiero');
       }
     }
 
     function agregarPasoPlanManual(e) {
       e.preventDefault();
+      const sel = document.getElementById('dash-plan-seccion-select');
       const input = document.getElementById('dash-plan-nuevo-texto');
+      const nombreGrupo = (sel && sel.value) ? sel.value : 'Aparta primero';
       const texto = (input.value || '').trim();
       if (!texto) return;
-      const items = obtenerPlanDashboard();
-      items.push({ id: `man_${Date.now()}`, texto, hecho: false });
+
+      const grupos = obtenerPlanGrupos();
+      let grp = grupos.find(g => g.titulo.toLowerCase() === nombreGrupo.toLowerCase());
+      if (!grp) {
+        grp = {
+          id: `grp_${Date.now()}`,
+          titulo: nombreGrupo,
+          abierto: true,
+          items: []
+        };
+        grupos.push(grp);
+      } else {
+        grp.abierto = true;
+      }
+
+      grp.items.push({
+        id: `man_${Date.now()}`,
+        texto,
+        hecho: false
+      });
+
       input.value = '';
-      guardarPlanDashboard(items);
+      guardarPlanGrupos(grupos);
     }
 
-    function alternarPasoPlanDashboard(id) {
-      const items = obtenerPlanDashboard().map(item =>
-        item.id === id ? { ...item, hecho: !item.hecho } : item
+    function alternarEstadoGrupoPlan(grpId, abierto) {
+      const grupos = obtenerPlanGrupos().map(g =>
+        g.id === grpId ? { ...g, abierto: Boolean(abierto) } : g
       );
-      guardarPlanDashboard(items);
+      try {
+        localStorage.setItem(getPlanKey(), JSON.stringify(grupos));
+      } catch (e) {}
     }
 
-    function eliminarPasoPlanDashboard(id) {
-      const items = obtenerPlanDashboard().filter(item => item.id !== id);
-      guardarPlanDashboard(items);
+    function alternarPasoPlanDashboard(grpId, itemId) {
+      const grupos = obtenerPlanGrupos().map(g => {
+        if (g.id !== grpId) return g;
+        return {
+          ...g,
+          items: g.items.map(it => it.id === itemId ? { ...it, hecho: !it.hecho } : it)
+        };
+      });
+      guardarPlanGrupos(grupos);
+    }
+
+    function eliminarPasoPlanDashboard(grpId, itemId) {
+      const grupos = obtenerPlanGrupos()
+        .map(g => g.id === grpId ? { ...g, items: g.items.filter(it => it.id !== itemId) } : g)
+        .filter(g => g.items.length > 0);
+      guardarPlanGrupos(grupos);
     }
 
     function limpiarCompletadosPlanDashboard() {
-      const items = obtenerPlanDashboard().filter(item => !item.hecho);
-      guardarPlanDashboard(items);
+      const grupos = obtenerPlanGrupos()
+        .map(g => ({ ...g, items: g.items.filter(it => !it.hecho) }))
+        .filter(g => g.items.length > 0);
+      guardarPlanGrupos(grupos);
     }
 
     function borrarPlanDashboard() {
       if (!confirm(`¿Borrar el plan activo de ${quincenaActiva} en el dashboard?`)) return;
-      guardarPlanDashboard([]);
+      guardarPlanGrupos([]);
     }
 
     function renderizarPlanDashboard() {
@@ -983,28 +1066,50 @@
       const prog = document.getElementById('dash-plan-progreso');
       if (!cont || !prog) return;
 
-      const items = obtenerPlanDashboard();
-      const hechos = items.filter(x => x.hecho).length;
-      prog.innerText = `${hechos}/${items.length} hechos`;
+      const grupos = obtenerPlanGrupos();
+      let totalItems = 0;
+      let totalHechos = 0;
+      grupos.forEach(g => {
+        totalItems += g.items.length;
+        totalHechos += g.items.filter(x => x.hecho).length;
+      });
+      prog.innerText = `${totalHechos}/${totalItems} hechos`;
 
-      if (!items.length) {
-        cont.innerHTML = '<p class="text-zinc-500 py-2">Aún no hay pasos fijados en esta quincena. Genera un plan en <strong>Planificador IA</strong> o añade un paso arriba.</p>';
+      if (!grupos.length) {
+        cont.innerHTML = '<p class="text-zinc-500 py-2">Aún no hay apartados fijados en esta quincena. Genera un plan en <strong>Planificador IA</strong> o añade un pendiente arriba.</p>';
         return;
       }
 
-      cont.innerHTML = items.map(item => `
-        <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 ${item.hecho ? 'opacity-60' : ''}">
-          <button type="button" onclick="alternarPasoPlanDashboard('${item.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
-            <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${item.hecho ? 'bg-emerald-500 border-emerald-500 text-zinc-950' : 'border-zinc-400 dark:border-zinc-700'}">
-              ${item.hecho ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-            </span>
-            <span class="text-xs leading-snug ${item.hecho ? 'line-through text-zinc-500' : 'font-medium'}">${item.texto}</span>
-          </button>
-          <button type="button" onclick="eliminarPasoPlanDashboard('${item.id}')" title="Quitar paso" class="text-zinc-400 hover:text-rose-500 shrink-0 p-1">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      `).join('');
+      cont.innerHTML = grupos.map(g => {
+        const gHechos = g.items.filter(x => x.hecho).length;
+        const gTotal = g.items.length;
+        return `
+          <details class="plan-group bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden" ${g.abierto !== false ? 'open' : ''} ontoggle="alternarEstadoGrupoPlan('${g.id}', this.open)">
+            <summary class="px-3.5 py-2.5 flex items-center justify-between gap-3 select-none hover:bg-zinc-100/70 dark:hover:bg-zinc-900/70 transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="chevron-down" class="plan-chev w-4 h-4 text-emerald-500 transition-transform shrink-0"></i>
+                <span class="text-xs font-semibold truncate">${g.titulo}</span>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular shrink-0">${gHechos}/${gTotal}</span>
+            </summary>
+            <div class="px-3.5 pb-3 pt-1 space-y-2 border-t border-zinc-200/70 dark:border-zinc-800/70">
+              ${g.items.map(item => `
+                <div class="flex items-center justify-between gap-3 py-1 ${item.hecho ? 'opacity-60' : ''}">
+                  <button type="button" onclick="alternarPasoPlanDashboard('${g.id}', '${item.id}')" class="flex items-center gap-3 text-left flex-1 min-w-0">
+                    <span class="w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition ${item.hecho ? 'bg-emerald-500 border-emerald-500 text-zinc-950' : 'border-zinc-400 dark:border-zinc-700'}">
+                      ${item.hecho ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </span>
+                    <span class="text-xs leading-snug ${item.hecho ? 'line-through text-zinc-500' : ''}">${item.texto}</span>
+                  </button>
+                  <button type="button" onclick="eliminarPasoPlanDashboard('${g.id}', '${item.id}')" title="Quitar pendiente" class="text-zinc-400 hover:text-rose-500 shrink-0 p-1">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </details>
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
@@ -2021,7 +2126,7 @@
             box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${parsed.error}`;
           } else {
             box.innerText = parsed.plan;
-            importarPlanIAaDashboard(parsed.plan, false);
+            importarPlanIAaDashboard(parsed.plan);
           }
         })
         .catch(err => {
