@@ -1569,9 +1569,8 @@
       const gVar = estado.gastos.filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
       const gastosQ = [...gFijos, ...gVar];
       const sumGastosTotal = gastosQ.reduce((a, b) => a + b.monto_usd, 0);
-      const gastosPendientesPago = gastosQ.filter(g => g.estado_pago === 'POR_PAGAR').reduce((a, b) => a + b.monto_usd, 0);
 
-      const balanceUnificado = (saldoHoy + porCobrarQ) - gastosPendientesPago;
+      const balanceUnificado = saldoHoy + porCobrarQ;
       const deudaGlobal = estado.deudas.reduce((a, d) => a + Math.max(0, d.total - d.abonado), 0);
 
       document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + saldoHoy.toFixed(2));
