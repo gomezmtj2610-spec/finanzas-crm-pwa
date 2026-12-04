@@ -256,47 +256,67 @@
 
       <main id="main-content" class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1">
         <!-- RESUMEN PRINCIPAL: SOLO VISIBLE EN PANEL FINANCIERO -->
-        <section id="finanzas-kpi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white dark:bg-zinc-900/60 border border-emerald-500/35 p-4 rounded-2xl">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">Tengo Hoy (<span class="q-label">Q1</span>)</span>
-              <button type="button" onclick="editarSaldoHoy()" title="Actualizar cuánto tengo hoy en esta quincena" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition shrink-0">
-                <span>Ajustar</span>
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        <section id="finanzas-kpi-cards" class="space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white dark:bg-zinc-900/60 border border-emerald-500/35 p-4 rounded-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">Tengo Hoy (<span class="q-label">Q1</span>)</span>
+                <button type="button" onclick="editarSaldoHoy()" title="Actualizar cuánto tengo hoy en esta quincena" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition shrink-0">
+                  <span>Ajustar</span>
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <p id="card-tengo-hoy" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular">$0.00</p>
+              <p id="card-tengo-hoy-bs" class="text-xs text-zinc-500 mt-1 tabular">≈ 0.00 Bs (Binance)</p>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-medium text-zinc-500">Por Cobrar (<span class="q-label">Q1</span>)</span>
+                <button type="button" onclick="editarSalarioRapido()" title="Editar mi sueldo base mensual" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition shrink-0">
+                  <span>Base</span>
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <p id="card-ingreso" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
+              <p id="card-desglose-ingreso" class="text-xs text-zinc-500 mt-1 tabular">Base $0 + $0 extras</p>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-medium text-zinc-500">Balance Total</span>
+                <span class="p-1.5 rounded-xl bg-sky-500/10 text-sky-500 shrink-0"><i data-lucide="scale" class="w-4 h-4"></i></span>
+              </div>
+              <p id="card-libre" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
+              <p id="card-desglose-gastos" class="text-xs text-zinc-500 mt-1 tabular">Gastos Q1: $0.00</p>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-medium text-zinc-500">Deuda Global</span>
+                <span class="p-1.5 rounded-xl bg-amber-500/10 text-amber-500 shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              </div>
+              <p id="card-deudas" class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1.5 tabular">$0.00</p>
+              <p class="text-xs text-zinc-500 mt-1">Saldo por saldar</p>
+            </div>
+          </div>
+
+          <!-- SEMÁFORO DE LIQUIDEZ + ACCIONES RÁPIDAS DE CIERRE / RESUMEN -->
+          <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="liquidez-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <p id="liquidez-texto" class="text-zinc-600 dark:text-zinc-300 tabular truncate">Holgura tras gastos por pagar de <span class="q-label">Q1</span>: $0.00</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="copiarResumenQuincena()" id="btn-copiar-resumen" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-500"></i>
+                <span id="txt-copiar-resumen">Copiar resumen</span>
+              </button>
+              <button type="button" onclick="abrirAsistenteCierreQuincena()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                <span>Cerrar / Cambiar <span class="q-label">Q1</span></span>
               </button>
             </div>
-            <p id="card-tengo-hoy" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 tabular">$0.00</p>
-            <p id="card-tengo-hoy-bs" class="text-xs text-zinc-500 mt-1 tabular">≈ 0.00 Bs (Binance)</p>
-          </div>
-
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-medium text-zinc-500">Por Cobrar (<span class="q-label">Q1</span>)</span>
-              <button type="button" onclick="editarSalarioRapido()" title="Editar mi sueldo base mensual" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition shrink-0">
-                <span>Base</span>
-                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-            <p id="card-ingreso" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
-            <p id="card-desglose-ingreso" class="text-xs text-zinc-500 mt-1 tabular">Base $0 + $0 extras</p>
-          </div>
-
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-medium text-zinc-500">Balance Total</span>
-              <span class="p-1.5 rounded-xl bg-sky-500/10 text-sky-500 shrink-0"><i data-lucide="scale" class="w-4 h-4"></i></span>
-            </div>
-            <p id="card-libre" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
-            <p id="card-desglose-gastos" class="text-xs text-zinc-500 mt-1 tabular">Gastos Q1: $0.00</p>
-          </div>
-
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs sm:text-sm font-medium text-zinc-500">Deuda Global</span>
-              <span class="p-1.5 rounded-xl bg-amber-500/10 text-amber-500 shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
-            </div>
-            <p id="card-deudas" class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1.5 tabular">$0.00</p>
-            <p class="text-xs text-zinc-500 mt-1">Saldo por saldar</p>
           </div>
         </section>
 
@@ -601,7 +621,7 @@
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-base font-semibold">Compras Deseadas</h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Aparta dinero para tus metas y márcalas como realizadas.</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Aparta dinero para tus metas y al comprar registra el gasto en <span class="q-label">Q1</span>.</p>
             </div>
             <div class="flex items-center gap-4 tabular">
               <div>
@@ -817,6 +837,31 @@
     </div>
   </div>
 
+  <!-- MODAL CIERRE / CAMBIO DE QUINCENA -->
+  <div id="modal-cierre-q" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Cierre / Cambio de Quincena</h3>
+        <button type="button" onclick="cerrarAsistenteCierreQuincena()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="cierre-q-resumen" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl p-3.5 text-xs space-y-1.5 tabular"></div>
+      <div class="space-y-2 text-xs">
+        <button type="button" onclick="limpiarCompletadosPlanDashboard(); cerrarAsistenteCierreQuincena();" class="w-full py-2.5 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium text-left flex items-center justify-between">
+          <span>Limpiar pasos ya marcados del Plan IA</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </button>
+        <button type="button" onclick="cerrarAsistenteCierreQuincena(); editarSaldoHoy();" class="w-full py-2.5 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium text-left flex items-center justify-between">
+          <span>Ajustar "Tengo Hoy" de <span class="q-label">Q1</span></span>
+          <i data-lucide="pencil" class="w-4 h-4 text-sky-500"></i>
+        </button>
+        <button type="button" onclick="alternarQuincenaRapida(); cerrarAsistenteCierreQuincena();" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center justify-center gap-2">
+          <span id="btn-alternar-q-txt">Pasar a Q2</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL PARÁMETROS + CAMBIAR CONTRASEÑA -->
   <div id="modal-config" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -883,7 +928,7 @@
       }).catch(err => {
         clearTimeout(timer);
         if (err && err.name === 'AbortError') {
-          throw new Error("La conexión tardó demasiado en responder en el móvil. Revisa tu red/VPN o reintenta.");
+          throw new Error("La conexión tardó demasiado en responder. Revisa tu red/VPN o reintenta.");
         }
         throw err;
       });
@@ -900,6 +945,113 @@
     let chartResumen = null;
     let chartCategorias = null;
     let montosOcultos = localStorage.getItem('ocultar_montos_finanzas') === 'true';
+
+    function calcularMetricasQuincena() {
+      const sal = Number(estado.config.salario_mensual) || 0;
+      const saldoHoy = getSaldoQuincenaActual();
+      const tBin = Number(estado.config.tasa_binance) || 1;
+      const baseQ = sal / 2;
+      const ventasQ = (estado.chatter || []).filter(c => c.quincena === quincenaActiva);
+      const sumCom = ventasQ.reduce((a, b) => a + (Number(b.comision) || 0), 0);
+      const porCobrarQ = baseQ + sumCom;
+
+      const gFijos = (estado.gastos || []).filter(g => g.tipo === 'Gasto Fijo');
+      const gVar = (estado.gastos || []).filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
+      const gastosQ = [...gFijos, ...gVar];
+      const sumGastosTotal = gastosQ.reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
+      const gastosPendientesPago = gastosQ
+        .filter(g => g.estado_pago === 'POR_PAGAR')
+        .reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
+
+      const balanceUnificado = saldoHoy + porCobrarQ;
+      const holguraEstimada = balanceUnificado - gastosPendientesPago;
+      const deudaGlobal = (estado.deudas || []).reduce((a, d) => a + Math.max(0, (Number(d.total) || 0) - (Number(d.abonado) || 0)), 0);
+
+      return {
+        sal, saldoHoy, tBin, baseQ, ventasQ, sumCom, porCobrarQ,
+        gastosQ, sumGastosTotal, gastosPendientesPago, balanceUnificado, holguraEstimada, deudaGlobal
+      };
+    }
+
+    function abrirAsistenteCierreQuincena() {
+      const m = calcularMetricasQuincena();
+      const grupos = obtenerPlanGrupos();
+      let totalPasos = 0;
+      let hechosPasos = 0;
+      grupos.forEach(g => {
+        totalPasos += g.items.length;
+        hechosPasos += g.items.filter(x => x.hecho).length;
+      });
+
+      const box = document.getElementById('cierre-q-resumen');
+      if (box) {
+        box.innerHTML = `
+          <p class="font-semibold text-sm text-emerald-500">Resumen de ${quincenaActiva}</p>
+          <p>Tengo Hoy: <strong>${fmtMonto('$' + m.saldoHoy.toFixed(2))}</strong></p>
+          <p>Por Cobrar: <strong>${fmtMonto('$' + m.porCobrarQ.toFixed(2))}</strong></p>
+          <p>Balance Total: <strong>${fmtMonto('$' + m.balanceUnificado.toFixed(2))}</strong></p>
+          <p>Gastos por pagar / fijos: <strong>${fmtMonto('$' + m.gastosPendientesPago.toFixed(2))}</strong></p>
+          <p>Plan IA: <strong>${hechosPasos}/${totalPasos}</strong> pasos marcados</p>
+        `;
+      }
+
+      const btnTxt = document.getElementById('btn-alternar-q-txt');
+      if (btnTxt) btnTxt.innerText = quincenaActiva === 'Q1' ? 'Pasar a Q2' : 'Pasar a Q1';
+
+      const modal = document.getElementById('modal-cierre-q');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarAsistenteCierreQuincena() {
+      const modal = document.getElementById('modal-cierre-q');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function alternarQuincenaRapida() {
+      cambiarQuincena(quincenaActiva === 'Q1' ? 'Q2' : 'Q1');
+    }
+
+    function copiarResumenQuincena() {
+      const m = calcularMetricasQuincena();
+      const grupos = obtenerPlanGrupos();
+      let totalPasos = 0;
+      let hechosPasos = 0;
+      grupos.forEach(g => {
+        totalPasos += g.items.length;
+        hechosPasos += g.items.filter(x => x.hecho).length;
+      });
+
+      const texto = montosOcultos
+        ? `Resumen ${quincenaActiva} (Montos ocultos)\nTengo Hoy: ****\nPor Cobrar: ****\nBalance Total: ****\nDeuda Global: ****\nPlan IA: ${hechosPasos}/${totalPasos} hechos`
+        : [
+            `Resumen ${quincenaActiva}`,
+            `Tengo Hoy: $${m.saldoHoy.toFixed(2)}`,
+            `Por Cobrar: $${m.porCobrarQ.toFixed(2)} (Base $${m.baseQ.toFixed(2)} + Extras $${m.sumCom.toFixed(2)})`,
+            `Balance Total: $${m.balanceUnificado.toFixed(2)}`,
+            `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)} (Por pagar: $${m.gastosPendientesPago.toFixed(2)})`,
+            `Deuda Global: $${m.deudaGlobal.toFixed(2)}`,
+            `Plan IA: ${hechosPasos}/${totalPasos} hechos`
+          ].join('\n');
+
+      const confirmarCopia = () => {
+        const lbl = document.getElementById('txt-copiar-resumen');
+        if (!lbl) return;
+        const prev = lbl.innerText;
+        lbl.innerText = '¡Copiado!';
+        setTimeout(() => { lbl.innerText = prev; }, 1600);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(confirmarCopia).catch(() => {
+          prompt('Copia tu resumen:', texto);
+        });
+      } else {
+        prompt('Copia tu resumen:', texto);
+      }
+    }
 
     function getPlanKey() {
       const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
@@ -1570,23 +1722,12 @@
 
       const esOscuro = document.documentElement.classList.contains('dark');
       const colorTexto = esOscuro ? '#a1a1aa' : '#52525b';
-
-      const sal = estado.config.salario_mensual;
-      const saldoHoy = getSaldoQuincenaActual();
-      const baseQ = sal / 2;
-      const ventasQ = estado.chatter.filter(c => c.quincena === quincenaActiva);
-      const sumCom = ventasQ.reduce((a, b) => a + b.comision, 0);
-      const porCobrarQ = baseQ + sumCom;
-
-      const gFijos = estado.gastos.filter(g => g.tipo === 'Gasto Fijo');
-      const gVar = estado.gastos.filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
-      const gastosQ = [...gFijos, ...gVar];
-      const sumGastosTotal = gastosQ.reduce((a, b) => a + b.monto_usd, 0);
+      const m = calcularMetricasQuincena();
 
       const resEmpty = document.getElementById('chart-res-empty');
       if (chartResumen) chartResumen.destroy();
 
-      if (montosOcultos || (saldoHoy <= 0 && porCobrarQ <= 0 && sumGastosTotal <= 0)) {
+      if (montosOcultos || (m.saldoHoy <= 0 && m.porCobrarQ <= 0 && m.sumGastosTotal <= 0)) {
         resEmpty.innerText = montosOcultos ? 'Montos ocultos (toca el ojito para mostrar).' : 'Sin montos activos en esta quincena.';
         resEmpty.classList.remove('hidden');
       } else {
@@ -1596,7 +1737,7 @@
           data: {
             labels: ['Tengo Hoy', 'Por Cobrar', 'Gastos ' + quincenaActiva],
             datasets: [{
-              data: [Math.max(0, saldoHoy), Math.max(0, porCobrarQ), Math.max(0, sumGastosTotal)],
+              data: [Math.max(0, m.saldoHoy), Math.max(0, m.porCobrarQ), Math.max(0, m.sumGastosTotal)],
               backgroundColor: ['#10b981', '#6366f1', '#f43f5e'],
               borderWidth: 0
             }]
@@ -1613,7 +1754,7 @@
       }
 
       const mapaCat = {};
-      gastosQ.forEach(g => {
+      m.gastosQ.forEach(g => {
         mapaCat[g.categoria] = (mapaCat[g.categoria] || 0) + g.monto_usd;
       });
       const etiquetasCat = Object.keys(mapaCat);
@@ -1649,14 +1790,12 @@
     }
 
     function renderizarTodo() {
-      const sal = estado.config.salario_mensual;
-      const saldoHoy = getSaldoQuincenaActual();
       const tBin = estado.config.tasa_binance;
       const tBcv = estado.config.tasa_bcv;
       const tEur = estado.config.tasa_euro_bcv;
-      const baseQ = sal / 2;
+      const m = calcularMetricasQuincena();
 
-      document.getElementById('input-salario').value = sal;
+      document.getElementById('input-salario').value = m.sal;
       document.getElementById('input-tasa').value = tBin;
       document.getElementById('input-bcv').value = tBcv;
       document.getElementById('input-euro').value = tEur;
@@ -1681,43 +1820,45 @@
       if (mCh === 'BS_BCV') document.getElementById('ch-tasa').value = tBcv;
       if (mCh === 'BS_EURO') document.getElementById('ch-tasa').value = tEur;
 
-      const ventasQ = estado.chatter.filter(c => c.quincena === quincenaActiva);
-      const sumCom = ventasQ.reduce((a, b) => a + b.comision, 0);
-      const porCobrarQ = baseQ + sumCom;
-
-      const gFijos = estado.gastos.filter(g => g.tipo === 'Gasto Fijo');
-      const gVar = estado.gastos.filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
-      const gastosQ = [...gFijos, ...gVar];
-      const sumGastosTotal = gastosQ.reduce((a, b) => a + b.monto_usd, 0);
-
-      const balanceUnificado = saldoHoy + porCobrarQ;
-      const deudaGlobal = estado.deudas.reduce((a, d) => a + Math.max(0, d.total - d.abonado), 0);
-
-      document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + saldoHoy.toFixed(2));
+      document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + m.saldoHoy.toFixed(2));
       document.getElementById('card-tengo-hoy-bs').innerText = montosOcultos
         ? '≈ **** Bs (Binance)'
-        : `≈ ${(saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
-      document.getElementById('card-ingreso').innerText = fmtMonto('$' + porCobrarQ.toFixed(2));
+        : `≈ ${(m.saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
+      document.getElementById('card-ingreso').innerText = fmtMonto('$' + m.porCobrarQ.toFixed(2));
       document.getElementById('card-desglose-ingreso').innerText = montosOcultos
         ? 'Base **** + **** extras'
-        : `Base $${baseQ.toFixed(2)} + $${sumCom.toFixed(2)} extras`;
-      document.getElementById('card-libre').innerText = fmtMonto('$' + balanceUnificado.toFixed(2));
+        : `Base $${m.baseQ.toFixed(2)} + $${m.sumCom.toFixed(2)} extras`;
+      document.getElementById('card-libre').innerText = fmtMonto('$' + m.balanceUnificado.toFixed(2));
       document.getElementById('card-desglose-gastos').innerText = montosOcultos
         ? `Gastos ${quincenaActiva}: ****`
-        : `Gastos ${quincenaActiva}: $${sumGastosTotal.toFixed(2)}`;
-      document.getElementById('card-deudas').innerText = fmtMonto('$' + deudaGlobal.toFixed(2));
+        : `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)}`;
+      document.getElementById('card-deudas').innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
+
+      const liqDot = document.getElementById('liquidez-dot');
+      const liqTxt = document.getElementById('liquidez-texto');
+      if (liqDot && liqTxt) {
+        if (montosOcultos) {
+          liqDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0';
+          liqTxt.innerText = `Holgura tras gastos por pagar de ${quincenaActiva}: ****`;
+        } else {
+          liqDot.className = m.holguraEstimada >= 0
+            ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0'
+            : 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+          liqTxt.innerText = `Holgura tras $${m.gastosPendientesPago.toFixed(2)} por pagar en ${quincenaActiva}: $${m.holguraEstimada.toFixed(2)}`;
+        }
+      }
 
       const chTotalEl = document.getElementById('ch-total-quincena');
-      if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + sumCom.toFixed(2));
+      if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + m.sumCom.toFixed(2));
       const gsTotalEl = document.getElementById('gs-total-quincena');
-      if (gsTotalEl) gsTotalEl.innerText = fmtMonto('$' + sumGastosTotal.toFixed(2));
+      if (gsTotalEl) gsTotalEl.innerText = fmtMonto('$' + m.sumGastosTotal.toFixed(2));
       const dbTotalEl = document.getElementById('db-total-pendiente');
-      if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + deudaGlobal.toFixed(2));
+      if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
 
       const deudasOrd = [...estado.deudas].sort((a, b) => a.fecha_adquisicion.localeCompare(b.fecha_adquisicion));
       const deudasPend = deudasOrd.filter(d => (d.total - d.abonado) > 0);
 
-      document.getElementById('dash-gastos-preview').innerHTML = gastosQ.length ? gastosQ.slice(-4).reverse().map(g => `
+      document.getElementById('dash-gastos-preview').innerHTML = m.gastosQ.length ? m.gastosQ.slice(-4).reverse().map(g => `
         <div class="py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="font-medium block truncate">${g.descripcion}</span>
@@ -1772,10 +1913,10 @@
       `).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No tienes tareas pendientes en Google Tasks.</p>';
 
       const chatCont = document.getElementById('lista-chatter-container');
-      if (!ventasQ.length) {
+      if (!m.ventasQ.length) {
         chatCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin ingresos extras en esta quincena.</p>';
       } else if (esMovil) {
-        chatCont.innerHTML = '<div class="space-y-2.5 tabular">' + ventasQ.map(c => `
+        chatCont.innerHTML = '<div class="space-y-2.5 tabular">' + m.ventasQ.map(c => `
           <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm font-semibold truncate">${c.detalle}</p>
@@ -1788,10 +1929,10 @@
           </div>
         `).join('') + '</div>';
       } else {
-        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${c.fecha}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${m.ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${c.fecha}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
       }
 
-      const gFilt = filtroGastoActual === 'TODOS' ? gastosQ : gastosQ.filter(g => g.tipo === filtroGastoActual);
+      const gFilt = filtroGastoActual === 'TODOS' ? m.gastosQ : m.gastosQ.filter(g => g.tipo === filtroGastoActual);
       const gastosCont = document.getElementById('lista-gastos-container');
       if (!gFilt.length) {
         gastosCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin gastos bajo este filtro.</p>';
@@ -1840,17 +1981,18 @@
         const pct = c.monto_usd > 0 ? Math.min(100, Math.round((c.ahorrado_usd / c.monto_usd) * 100)) : 0;
         return `
           <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3 ${c.comprado ? 'opacity-60' : ''}">
-            <div class="space-y-1 min-w-0 flex-1">
+            <div class="space-y-1.5 min-w-0 flex-1">
               <div class="flex items-center gap-2">
                 <span class="text-sm font-semibold truncate ${c.comprado ? 'line-through' : ''}">${c.item}</span>
                 <span class="text-xs px-2 py-0.5 rounded bg-pink-500/10 text-pink-500 font-medium">${c.prioridad}</span>
+                <span class="text-xs font-semibold text-pink-500 tabular">${montosOcultos ? '****' : pct + '%'}</span>
               </div>
               <p class="text-xs text-zinc-500 tabular">Precio: <strong>${fmtMonto('$' + c.monto_usd.toFixed(2))}</strong> · Apartado: <strong class="text-emerald-500">${fmtMonto('$' + c.ahorrado_usd.toFixed(2))}</strong> · Falta: <strong>${fmtMonto('$' + falta.toFixed(2))}</strong></p>
-              <div class="w-36 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-pink-500 h-full" style="width: ${pct}%"></div></div>
+              <div class="w-40 bg-zinc-200 dark:bg-zinc-800 h-2 rounded-full overflow-hidden"><div class="bg-pink-500 h-full transition-all" style="width: ${pct}%"></div></div>
             </div>
             <div class="flex items-center gap-2 tabular shrink-0">
               ${!c.comprado ? `<button onclick="abonarCompraPrompt('${c.id}')" class="bg-zinc-200 hover:bg-pink-600 dark:bg-zinc-800 dark:hover:bg-pink-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">+ Anexar $</button>` : ''}
-              ${!c.comprado ? `<button onclick="marcarComprado('${c.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Comprar</button>` : '<span class="text-xs text-emerald-500 font-medium">Comprado</span>'}
+              ${!c.comprado ? `<button onclick="marcarComprado('${c.id}', '${String(c.item || '').replace(/'/g, '')}', ${falta})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Comprar</button>` : '<span class="text-xs text-emerald-500 font-medium">Comprado</span>'}
               <button onclick="borrarItem('Compras', '${c.id}')" class="text-zinc-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
           </div>
@@ -1947,12 +2089,35 @@
         .catch(err => { setLoader(false); alert(err.message); });
     }
 
-    function marcarComprado(id) {
-      if (!confirm('¿Marcar esta compra como realizada y descontar el monto restante de "Tengo Hoy" en ' + quincenaActiva + '?')) return;
+    function marcarComprado(id, nombreItem = 'Compra deseada', faltaUsd = 0) {
+      if (!confirm('¿Marcar esta compra como realizada en ' + quincenaActiva + '?')) return;
       setLoader(true, 'Registrando compra...');
       llamarBackend("comprarAhoraDeseo", { id, quincena: quincenaActiva, usuario: usuarioActual.usuario })
         .then(res => {
           estado = typeof res === "string" ? JSON.parse(res) : res;
+          if (Number(faltaUsd) > 0) {
+            const hoy = new Date().toISOString().split('T')[0];
+            return llamarBackend("agregarGasto", {
+              data: {
+                fecha: hoy,
+                quincena: quincenaActiva,
+                tipo: 'Gasto Variable',
+                categoria: 'Personal / Ocio',
+                descripcion: 'Compra: ' + nombreItem,
+                estado_pago: 'PAGADO_HOY',
+                direccion: 'USD_DIRECT',
+                modo_moneda: 'USD_DIRECT',
+                monto_usd: Number(faltaUsd),
+                monto_bs: 0,
+                tasa: 1
+              },
+              usuario: usuarioActual.usuario
+            }).then(resG => {
+              estado = typeof resG === "string" ? JSON.parse(resG) : resG;
+            });
+          }
+        })
+        .then(() => {
           renderizarTodo();
           setLoader(false);
         })
@@ -2134,18 +2299,18 @@
     function pedirPlanIA() {
       const box = document.getElementById('resultado-ia');
       box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
-      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario })
+      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario }, 35000)
         .then(data => {
           const parsed = typeof data === "string" ? JSON.parse(data) : data;
           if (parsed.error) {
-            box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${parsed.error}`;
+            box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${parsed.error}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
           } else {
             box.innerText = parsed.plan;
             importarPlanIAaDashboard(parsed.plan);
           }
         })
         .catch(err => {
-          box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${err.message}`;
+          box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${err.message}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
         });
     }
   </script>
