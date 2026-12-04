@@ -683,7 +683,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center gap-3">
               <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
-              <div><h2 class="text-sm sm:text-base font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Se organiza en apartados desplegables en tu Dashboard con checks adentro.</p></div>
+              <div><h2 class="text-sm sm:text-base font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Se organiza en apartados desplegables en tu Dashboard con checks adentro y se sincroniza.</p></div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="pedirPlanIA()" class="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold px-3.5 py-2 rounded-xl text-xs transition flex items-center gap-1.5">
@@ -958,7 +958,11 @@
     let sidebarContraido = false;
     let esMovil = false;
     let vistaActual = 'dashboard';
-    let estado = { config: { salario_mensual: 0, saldo_q1: 0, saldo_q2: 0, tasa_binance: 1080, tasa_bcv: 919.82, tasa_euro_bcv: 995.40 }, chatter: [], gastos: [], deudas: [], compras: [], pendientes: [], tasks_error: '', usuarios: [] };
+    let estado = {
+      config: { salario_mensual: 0, saldo_q1: 0, saldo_q2: 0, tasa_binance: 1080, tasa_bcv: 919.82, tasa_euro_bcv: 995.40 },
+      chatter: [], gastos: [], deudas: [], compras: [], pendientes: [], tasks_error: '', usuarios: [],
+      plan_q1: [], plan_q2: []
+    };
     let quincenaActiva = 'Q1';
     let filtroGastoActual = 'TODOS';
     let filtroDeudaActual = 'ACTIVAS';
@@ -1138,6 +1142,11 @@
     }
 
     function obtenerPlanGrupos() {
+      const remotos = quincenaActiva === 'Q2' ? estado.plan_q2 : estado.plan_q1;
+      if (Array.isArray(remotos)) {
+        try { localStorage.setItem(getPlanKey(), JSON.stringify(remotos)); } catch (e) {}
+        return remotos;
+      }
       try {
         const raw = localStorage.getItem(getPlanKey());
         const arr = raw ? JSON.parse(raw) : [];
@@ -1148,10 +1157,27 @@
     }
 
     function guardarPlanGrupos(grupos) {
+      if (quincenaActiva === 'Q2') estado.plan_q2 = grupos;
+      else estado.plan_q1 = grupos;
+
       try {
         localStorage.setItem(getPlanKey(), JSON.stringify(grupos));
       } catch (e) {}
       renderizarPlanDashboard();
+
+      if (usuarioActual && usuarioActual.usuario) {
+        llamarBackend("guardarPlanDashboard", {
+          usuario: usuarioActual.usuario,
+          quincena: quincenaActiva,
+          grupos: grupos
+        }).then(res => {
+          const parsed = typeof res === "string" ? JSON.parse(res) : res;
+          if (parsed && parsed.config) {
+            estado = parsed;
+            renderizarPlanDashboard();
+          }
+        }).catch(() => {});
+      }
     }
 
     function esEncabezadoApartado(linea) {
@@ -1270,6 +1296,8 @@
       const grupos = obtenerPlanGrupos().map(g =>
         g.id === grpId ? { ...g, abierto: Boolean(abierto) } : g
       );
+      if (quincenaActiva === 'Q2') estado.plan_q2 = grupos;
+      else estado.plan_q1 = grupos;
       try {
         localStorage.setItem(getPlanKey(), JSON.stringify(grupos));
       } catch (e) {}
