@@ -313,7 +313,7 @@
           </div>
 
           <!-- CHECKLIST DEL PLAN DE PAGO IA FIJADO EN EL DASHBOARD -->
-          <div class="bg-white dark:bg-zinc-900/50 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div id="dash-plan-ia-card" class="bg-white dark:bg-zinc-900/50 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
@@ -322,9 +322,10 @@
                   <p class="text-[11px] text-zinc-500">Marca cada paso cuando ya lo pagues o completes</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
                 <span id="dash-plan-progreso" class="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg tabular">0/0 hechos</span>
-                <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">Generar / Actualizar con IA</button>
+                <button type="button" onclick="pasarPlanCargadoAlDashboard()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 font-semibold">Pasar plan IA</button>
+                <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">Abrir Planificador IA</button>
                 <button type="button" onclick="limpiarCompletadosPlanDashboard()" title="Quitar los ya marcados" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500">Limpiar hechos</button>
                 <button type="button" onclick="borrarPlanDashboard()" title="Borrar plan de esta quincena" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -646,9 +647,12 @@
               <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
               <div><h2 class="text-sm font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Al analizar, se fija automáticamente en tu Dashboard como checklist para ir marcando.</p></div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="pedirPlanIA()" class="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
                 <i data-lucide="zap" class="w-4 h-4"></i><span>Analizar <span class="q-label">Q1</span></span>
+              </button>
+              <button type="button" onclick="pasarPlanCargadoAlDashboard()" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition">
+                Enviar plan al Dashboard
               </button>
               <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition">
                 Ver en Dashboard
@@ -897,23 +901,48 @@
       renderizarPlanDashboard();
     }
 
-    function importarPlanIAaDashboard(textoPlan) {
-      if (!textoPlan) return;
-      const lineas = textoPlan
+    function extraerLineasPlan(textoPlan) {
+      if (!textoPlan || typeof textoPlan !== 'string') return [];
+      const limpias = textoPlan
         .split(/\r?\n/)
-        .map(l => l.replace(/^\s*[-*•\d+.)]+\s*/, '').trim())
-        .filter(l => l.length > 2 && !/^#{1,4}\s/.test(l));
+        .map(l => l.replace(/^\s*[-*•\d+.)]+\s*/, '').replace(/\*\*/g, '').trim())
+        .filter(l => l.length > 3 && !/^#{1,4}\s/.test(l));
 
-      if (!lineas.length) return;
+      if (limpias.length >= 2) return limpias;
 
-      const existentes = obtenerPlanDashboard();
+      return textoPlan
+        .replace(/\*\*/g, '')
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 4);
+    }
+
+    function importarPlanIAaDashboard(textoPlan, reemplazar = false) {
+      const lineas = extraerLineasPlan(textoPlan);
+      if (!lineas.length) return false;
+
+      const existentes = reemplazar ? [] : obtenerPlanDashboard().filter(x => !x.hecho);
       const nuevos = lineas.map((texto, i) => ({
         id: `ia_${Date.now()}_${i}`,
         texto,
         hecho: false
       }));
 
-      guardarPlanDashboard([...existentes.filter(x => !x.hecho), ...nuevos]);
+      guardarPlanDashboard([...existentes, ...nuevos]);
+      return true;
+    }
+
+    function pasarPlanCargadoAlDashboard() {
+      const box = document.getElementById('resultado-ia');
+      const textoActual = box ? (box.innerText || '').trim() : '';
+      if (!textoActual || textoActual.startsWith('Haz clic en "Analizar"') || textoActual.startsWith('Armando tu plan')) {
+        navegar('ia', 'Planificador IA · Gemini');
+        return;
+      }
+      const ok = importarPlanIAaDashboard(textoActual, false);
+      if (ok) {
+        navegar('dashboard', 'Panel Financiero');
+      }
     }
 
     function agregarPasoPlanManual(e) {
@@ -1160,6 +1189,7 @@
       document.getElementById('mob-sheet-usuarios').classList.toggle('hidden', !esAdmin);
       
       detectarDispositivo();
+      renderizarPlanDashboard();
       cargarDatos();
     }
 
@@ -1992,7 +2022,7 @@
             box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${parsed.error}`;
           } else {
             box.innerText = parsed.plan;
-            importarPlanIAaDashboard(parsed.plan);
+            importarPlanIAaDashboard(parsed.plan, false);
           }
         })
         .catch(err => {
