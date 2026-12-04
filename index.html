@@ -863,18 +863,29 @@
   <script>
     const BACKEND_EXEC_URL = "https://script.google.com/macros/s/AKfycbzLz2PKZEDDxcVb9TeutVwWp22qQxRiFrAKLcYg-gg9wRwoUlaYIOO3-0vxv_duWxX8/exec";
 
-    function llamarBackend(accion, payload = {}) {
+    function llamarBackend(accion, payload = {}, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
       return fetch(BACKEND_EXEC_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ accion, ...payload })
+        body: JSON.stringify({ accion, ...payload }),
+        signal: controller.signal
       }).then(async res => {
+        clearTimeout(timer);
         const texto = await res.text();
         try {
           return JSON.parse(texto);
         } catch (e) {
           throw new Error("El servidor no devolvió JSON válido. Revisa que en Apps Script la Web App esté publicada como 'Cualquier persona' y con la última versión.");
         }
+      }).catch(err => {
+        clearTimeout(timer);
+        if (err && err.name === 'AbortError') {
+          throw new Error("La conexión tardó demasiado en responder en el móvil. Revisa tu red/VPN o reintenta.");
+        }
+        throw err;
       });
     }
 
