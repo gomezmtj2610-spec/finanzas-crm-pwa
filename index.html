@@ -301,13 +301,20 @@
             </div>
           </div>
 
-          <!-- SEMÁFORO DE LIQUIDEZ + ACCIONES RÁPIDAS DE CIERRE / RESUMEN -->
+          <!-- AVISO DE GASTOS FIJOS VS BALANCE + RESPALDO / CIERRE -->
           <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="liquidez-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-              <p id="liquidez-texto" class="text-zinc-600 dark:text-zinc-300 tabular truncate">Holgura tras gastos por pagar de <span class="q-label">Q1</span>: $0.00</p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="liquidez-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <p id="liquidez-texto" class="text-zinc-600 dark:text-zinc-300 tabular truncate">Holgura tras gastos por pagar de <span class="q-label">Q1</span>: $0.00</p>
+              </div>
+              <span id="fijos-vs-balance-aviso" class="text-[11px] text-indigo-500 dark:text-indigo-400 tabular truncate">Fijos (Q1+Q2): $0.00 · No restados del Balance</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="descargarRespaldoJSON()" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-500"></i>
+                <span>Respaldo JSON</span>
+              </button>
               <button type="button" onclick="copiarResumenQuincena()" id="btn-copiar-resumen" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
                 <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-500"></i>
                 <span id="txt-copiar-resumen">Copiar resumen</span>
@@ -822,9 +829,17 @@
         <i data-lucide="wallet" class="w-5 h-5 text-emerald-500"></i>
         <span>Ajustar Dinero que Tengo Hoy (<span class="q-label">Q1</span>)</span>
       </button>
+      <button type="button" onclick="cerrarMenuMovil(); descargarRespaldoJSON();" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
+        <i data-lucide="download" class="w-5 h-5 text-emerald-500"></i>
+        <span>Descargar Respaldo JSON</span>
+      </button>
       <button type="button" onclick="cerrarMenuMovil(); abrirModalConfig();" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
         <i data-lucide="sliders-horizontal" class="w-5 h-5 text-sky-500"></i>
         <span>Sueldo, Tasas y Cambiar Contraseña</span>
+      </button>
+      <button type="button" onclick="cerrarMenuMovil(); limpiarCacheApp();" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
+        <i data-lucide="rotate-ccw" class="w-5 h-5 text-amber-500"></i>
+        <span>Limpiar Caché y Recargar App</span>
       </button>
       <button type="button" id="mob-sheet-usuarios" onclick="cerrarMenuMovil(); navegar('usuarios', 'Usuarios y Acceso');" class="hidden w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
         <i data-lucide="users" class="w-5 h-5 text-pink-500"></i>
@@ -895,6 +910,11 @@
           </div>
           <button type="button" onclick="guardarNuevaClave()" class="w-full py-2.5 rounded-xl text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white">Actualizar Contraseña</button>
         </div>
+
+        <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-2 gap-2">
+          <button type="button" onclick="cerrarModalConfig(); descargarRespaldoJSON();" class="py-2 px-3 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Respaldo JSON</button>
+          <button type="button" onclick="cerrarModalConfig(); limpiarCacheApp();" class="py-2 px-3 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Limpiar Caché</button>
+        </div>
       </div>
     </div>
   </div>
@@ -946,6 +966,63 @@
     let chartCategorias = null;
     let montosOcultos = localStorage.getItem('ocultar_montos_finanzas') === 'true';
 
+    function descargarRespaldoJSON() {
+      const m = calcularMetricasQuincena();
+      const payload = {
+        fecha_respaldo: new Date().toISOString(),
+        usuario: usuarioActual ? usuarioActual.usuario : 'invitado',
+        quincena_activa: quincenaActiva,
+        resumen_quincena: {
+          tengo_hoy: m.saldoHoy,
+          por_cobrar: m.porCobrarQ,
+          balance_total: m.balanceUnificado,
+          gastos_quincena: m.sumGastosTotal,
+          gastos_fijos_total: m.totalFijosGlobal,
+          holgura_estimada: m.holguraEstimada,
+          deuda_global: m.deudaGlobal
+        },
+        plan_apartados: obtenerPlanGrupos(),
+        datos: estado
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'datos';
+      const fecha = new Date().toISOString().split('T')[0];
+      const nombreArchivo = `respaldo_${usr}_${quincenaActiva}_${fecha}.json`;
+
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nombreArchivo;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        prompt('Copia tu respaldo JSON:', jsonStr);
+      }
+    }
+
+    function limpiarCacheApp() {
+      if (!confirm('¿Limpiar la caché de la app y recargar para ver la versión más reciente?')) return;
+      const promises = [];
+      if ('caches' in window) {
+        promises.push(
+          caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))))
+        );
+      }
+      if ('serviceWorker' in navigator) {
+        promises.push(
+          navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.map(r => r.update())))
+        );
+      }
+      Promise.all(promises).finally(() => {
+        window.location.reload();
+      });
+    }
+
     function calcularMetricasQuincena() {
       const sal = Number(estado.config.salario_mensual) || 0;
       const saldoHoy = getSaldoQuincenaActual();
@@ -956,6 +1033,7 @@
       const porCobrarQ = baseQ + sumCom;
 
       const gFijos = (estado.gastos || []).filter(g => g.tipo === 'Gasto Fijo');
+      const totalFijosGlobal = gFijos.reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
       const gVar = (estado.gastos || []).filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
       const gastosQ = [...gFijos, ...gVar];
       const sumGastosTotal = gastosQ.reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
@@ -969,7 +1047,7 @@
 
       return {
         sal, saldoHoy, tBin, baseQ, ventasQ, sumCom, porCobrarQ,
-        gastosQ, sumGastosTotal, gastosPendientesPago, balanceUnificado, holguraEstimada, deudaGlobal
+        gastosQ, totalFijosGlobal, sumGastosTotal, gastosPendientesPago, balanceUnificado, holguraEstimada, deudaGlobal
       };
     }
 
@@ -990,7 +1068,7 @@
           <p>Tengo Hoy: <strong>${fmtMonto('$' + m.saldoHoy.toFixed(2))}</strong></p>
           <p>Por Cobrar: <strong>${fmtMonto('$' + m.porCobrarQ.toFixed(2))}</strong></p>
           <p>Balance Total: <strong>${fmtMonto('$' + m.balanceUnificado.toFixed(2))}</strong></p>
-          <p>Gastos por pagar / fijos: <strong>${fmtMonto('$' + m.gastosPendientesPago.toFixed(2))}</strong></p>
+          <p>Gastos Fijos (Q1+Q2): <strong>${fmtMonto('$' + m.totalFijosGlobal.toFixed(2))}</strong></p>
           <p>Plan IA: <strong>${hechosPasos}/${totalPasos}</strong> pasos marcados</p>
         `;
       }
@@ -1025,13 +1103,14 @@
       });
 
       const texto = montosOcultos
-        ? `Resumen ${quincenaActiva} (Montos ocultos)\nTengo Hoy: ****\nPor Cobrar: ****\nBalance Total: ****\nDeuda Global: ****\nPlan IA: ${hechosPasos}/${totalPasos} hechos`
+        ? `Resumen ${quincenaActiva} (Montos ocultos)\nTengo Hoy: ****\nPor Cobrar: ****\nBalance Total: ****\nGastos Fijos: ****\nDeuda Global: ****\nPlan IA: ${hechosPasos}/${totalPasos} hechos`
         : [
             `Resumen ${quincenaActiva}`,
             `Tengo Hoy: $${m.saldoHoy.toFixed(2)}`,
             `Por Cobrar: $${m.porCobrarQ.toFixed(2)} (Base $${m.baseQ.toFixed(2)} + Extras $${m.sumCom.toFixed(2)})`,
             `Balance Total: $${m.balanceUnificado.toFixed(2)}`,
-            `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)} (Por pagar: $${m.gastosPendientesPago.toFixed(2)})`,
+            `Gastos Fijos (Q1+Q2): $${m.totalFijosGlobal.toFixed(2)}`,
+            `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)}`,
             `Deuda Global: $${m.deudaGlobal.toFixed(2)}`,
             `Plan IA: ${hechosPasos}/${totalPasos} hechos`
           ].join('\n');
@@ -1836,6 +1915,7 @@
 
       const liqDot = document.getElementById('liquidez-dot');
       const liqTxt = document.getElementById('liquidez-texto');
+      const fijosAviso = document.getElementById('fijos-vs-balance-aviso');
       if (liqDot && liqTxt) {
         if (montosOcultos) {
           liqDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0';
@@ -1846,6 +1926,11 @@
             : 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
           liqTxt.innerText = `Holgura tras $${m.gastosPendientesPago.toFixed(2)} por pagar en ${quincenaActiva}: $${m.holguraEstimada.toFixed(2)}`;
         }
+      }
+      if (fijosAviso) {
+        fijosAviso.innerText = montosOcultos
+          ? 'Fijos (Q1+Q2): **** · No restados del Balance'
+          : `Fijos (Q1+Q2): $${m.totalFijosGlobal.toFixed(2)} vs. Balance $${m.balanceUnificado.toFixed(2)} (no descontados)`;
       }
 
       const chTotalEl = document.getElementById('ch-total-quincena');
