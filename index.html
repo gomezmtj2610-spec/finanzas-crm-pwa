@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Finanzas & CRM">
   <link rel="manifest" href="./manifest.json">
-  <link id="dynamic-favicon" rel="icon" type="image/png" href="./icon-192.png">
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon-192.png">
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2309090b'/%3E%3Crect x='30' y='52' width='132' height='92' rx='22' fill='%2310b981'/%3E%3Ccircle cx='128' cy='98' r='14' fill='%2309090b'/%3E%3C/svg%3E">
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%2309090b'/%3E%3Crect x='30' y='52' width='132' height='92' rx='22' fill='%2310b981'/%3E%3Ccircle cx='128' cy='98' r='14' fill='%2309090b'/%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class' };</script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -756,30 +756,6 @@
     let chartResumen = null;
     let chartCategorias = null;
 
-    function generarIconoPNGDataURL(size = 192) {
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext('2d');
-      const r = Math.round(size * 0.22);
-      ctx.fillStyle = '#09090b';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, size, size, r);
-      ctx.fill();
-
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.roundRect(size * 0.16, size * 0.27, size * 0.68, size * 0.48, size * 0.11);
-      ctx.fill();
-
-      ctx.fillStyle = '#09090b';
-      ctx.beginPath();
-      ctx.arc(size * 0.67, size * 0.51, size * 0.075, 0, Math.PI * 2);
-      ctx.fill();
-
-      return c.toDataURL('image/png');
-    }
-
     function actualizarVisibilidadPorEntorno() {
       const esCRM = vistaActual === 'pendientes';
       const esSoloAdmin = vistaActual === 'usuarios';
@@ -850,12 +826,6 @@
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
-
-      try {
-        const pngIcon = generarIconoPNGDataURL(192);
-        document.getElementById('dynamic-apple-icon').setAttribute('href', pngIcon);
-        document.getElementById('dynamic-favicon').setAttribute('href', pngIcon);
-      } catch (e) {}
 
       const temaGuardado = localStorage.getItem('tema_finanzas') || 'dark';
       document.documentElement.classList.toggle('dark', temaGuardado === 'dark');
