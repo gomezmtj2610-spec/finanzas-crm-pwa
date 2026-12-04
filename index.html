@@ -871,7 +871,12 @@
       const esSoloAdmin = vistaActual === 'usuarios';
       const mostrarFinanzasHeader = !esCRM && !esSoloAdmin;
 
-      document.getElementById('finanzas-kpi-cards').classList.toggle('hidden', !esDashboard);
+      const kpiCards = document.getElementById('finanzas-kpi-cards');
+      if (kpiCards) {
+        kpiCards.classList.toggle('hidden', !esDashboard);
+        kpiCards.style.display = esDashboard ? '' : 'none';
+      }
+
       document.getElementById('header-finanzas-controls').classList.toggle('hidden', !mostrarFinanzasHeader);
 
       const btnSyncTasks = document.getElementById('btn-sync-tasks');
@@ -1375,4 +1380,479 @@
       const mGs = document.getElementById('gs-moneda').value;
       if (mGs === 'USD_TO_BS_BCV') document.getElementById('gs-tasa-u2b').value = tBcv;
       if (mGs === 'USD_TO_BS_BINANCE') document.getElementById('gs-tasa-u2b').value = tBin;
-      if
+      if (mGs === 'USD_TO_BS_EURO') document.getElementById('gs-tasa-u2b').value = tEur;
+      if (mGs === 'BS_TO_USD_BINANCE') document.getElementById('gs-tasa-b2u').value = tBin;
+      if (mGs === 'BS_TO_USD_BCV') document.getElementById('gs-tasa-b2u').value = tBcv;
+      if (mGs === 'BS_TO_USD_EURO') document.getElementById('gs-tasa-b2u').value = tEur;
+
+      const mCh = document.getElementById('ch-moneda').value;
+      if (mCh === 'BS_BINANCE') document.getElementById('ch-tasa').value = tBin;
+      if (mCh === 'BS_BCV') document.getElementById('ch-tasa').value = tBcv;
+      if (mCh === 'BS_EURO') document.getElementById('ch-tasa').value = tEur;
+
+      const ventasQ = estado.chatter.filter(c => c.quincena === quincenaActiva);
+      const sumCom = ventasQ.reduce((a, b) => a + b.comision, 0);
+      const porCobrarQ = baseQ + sumCom;
+
+      const gFijos = estado.gastos.filter(g => g.tipo === 'Gasto Fijo');
+      const gVar = estado.gastos.filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
+      const gastosQ = [...gFijos, ...gVar];
+      const sumGastosTotal = gastosQ.reduce((a, b) => a + b.monto_usd, 0);
+      const gastosPendientesPago = gastosQ.filter(g => g.estado_pago === 'POR_PAGAR').reduce((a, b) => a + b.monto_usd, 0);
+
+      const balanceUnificado = (saldoHoy + porCobrarQ) - gastosPendientesPago;
+      const deudaGlobal = estado.deudas.reduce((a, d) => a + Math.max(0, d.total - d.abonado), 0);
+
+      document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + saldoHoy.toFixed(2));
+      document.getElementById('card-tengo-hoy-bs').innerText = montosOcultos
+        ? '≈ **** Bs (Binance)'
+        : `≈ ${(saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
+      document.getElementById('card-ingreso').innerText = fmtMonto('$' + porCobrarQ.toFixed(2));
+      document.getElementById('card-desglose-ingreso').innerText = montosOcultos
+        ? 'Base **** + **** extras'
+        : `Base $${baseQ.toFixed(2)} + $${sumCom.toFixed(2)} extras`;
+      document.getElementById('card-libre').innerText = fmtMonto('$' + balanceUnificado.toFixed(2));
+      document.getElementById('card-desglose-gastos').innerText = montosOcultos
+        ? `Gastos ${quincenaActiva}: ****`
+        : `Gastos ${quincenaActiva}: $${sumGastosTotal.toFixed(2)}`;
+      document.getElementById('card-deudas').innerText = fmtMonto('$' + deudaGlobal.toFixed(2));
+
+      const chTotalEl = document.getElementById('ch-total-quincena');
+      if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + sumCom.toFixed(2));
+      const gsTotalEl = document.getElementById('gs-total-quincena');
+      if (gsTotalEl) gsTotalEl.innerText = fmtMonto('$' + sumGastosTotal.toFixed(2));
+      const dbTotalEl = document.getElementById('db-total-pendiente');
+      if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + deudaGlobal.toFixed(2));
+
+      const deudasOrd = [...estado.deudas].sort((a, b) => a.fecha_adquisicion.localeCompare(b.fecha_adquisicion));
+      const deudasPend = deudasOrd.filter(d => (d.total - d.abonado) > 0);
+
+      document.getElementById('dash-gastos-preview').innerHTML = gastosQ.length ? gastosQ.slice(-4).reverse().map(g => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="font-medium block truncate">${g.descripcion}</span>
+            <span class="text-zinc-500 block text-[11px]">${g.categoria} · ${g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar al corte'}</span>
+          </div>
+          <div class="text-right shrink-0 tabular">
+            <span class="text-rose-500 font-medium block">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
+            ${g.monto_bs > 0 ? `<span class="text-[10px] text-zinc-400 block">${montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs'}</span>` : ''}
+          </div>
+        </div>
+      `).join('') : '<p class="py-4 text-zinc-500">Sin gastos en esta quincena.</p>';
+
+      document.getElementById('dash-deudas-preview').innerHTML = deudasPend.length ? deudasPend.slice(0, 4).map((d, idx) => `
+        <div class="py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="font-medium block truncate">#${idx + 1} ${d.concepto}</span>
+            <span class="text-zinc-500 block text-[11px]">Adquirida: ${d.fecha_adquisicion}</span>
+          </div>
+          <span class="text-amber-500 font-medium tabular shrink-0">${fmtMonto('$' + (d.total - d.abonado).toFixed(2))}</span>
+        </div>
+      `).join('') : '<p class="py-4 text-zinc-500">Sin deudas pendientes.</p>';
+
+      const errBanner = document.getElementById('tasks-error-banner');
+      if (estado.tasks_error) {
+        errBanner.innerText = 'Aviso de Google Tasks: ' + estado.tasks_error;
+        errBanner.classList.remove('hidden');
+      } else {
+        errBanner.classList.add('hidden');
+      }
+
+      const pendList = estado.pendientes || [];
+      const pendActivos = pendList.filter(p => !p.completado);
+
+      document.getElementById('contador-pendientes').innerText = pendActivos.length + ' activas';
+      document.getElementById('lista-pendientes').innerHTML = pendList.length ? pendList.map(p => `
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex items-center justify-between gap-3 ${p.completado ? 'opacity-55' : ''}">
+          <div class="flex items-start gap-3 min-w-0">
+            <button type="button" onclick="alternarPendiente('${p.id}', '${p.listId || '@default'}')" class="mt-0.5 w-5 h-5 rounded-md border ${p.completado ? 'bg-violet-600 border-violet-600 text-white' : 'border-zinc-400 dark:border-zinc-700'} flex items-center justify-center shrink-0">
+              ${p.completado ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-semibold ${p.completado ? 'line-through' : ''}">${p.titulo}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-500 font-medium">${p.categoria}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">${p.prioridad}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Fecha: ${p.fecha_limite}${p.notas ? ' · ' + p.notas : ''}</p>
+            </div>
+          </div>
+          <button onclick="borrarPendiente('${p.id}', '${p.listId || '@default'}')" class="text-zinc-400 hover:text-rose-500 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No tienes tareas pendientes en Google Tasks.</p>';
+
+      const chatCont = document.getElementById('lista-chatter-container');
+      if (!ventasQ.length) {
+        chatCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin ingresos extras en esta quincena.</p>';
+      } else if (esMovil) {
+        chatCont.innerHTML = '<div class="space-y-2.5 tabular">' + ventasQ.map(c => `
+          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold">${c.detalle}</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${c.fecha} · Base ${fmtMonto('$' + c.monto_base.toFixed(2))}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-semibold text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</span>
+              <button onclick="borrarItem('Chatter', '${c.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('') + '</div>';
+      } else {
+        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${c.fecha}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+      }
+
+      const gFilt = filtroGastoActual === 'TODOS' ? gastosQ : gastosQ.filter(g => g.tipo === filtroGastoActual);
+      const gastosCont = document.getElementById('lista-gastos-container');
+      if (!gFilt.length) {
+        gastosCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin gastos bajo este filtro.</p>';
+      } else if (esMovil) {
+        gastosCont.innerHTML = '<div class="space-y-2.5 tabular">' + gFilt.map(g => {
+          const bsTxt = g.monto_bs > 0
+            ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
+            : '';
+          const autoBadge = g.ref_tasa ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
+          return `
+            <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block truncate">${g.descripcion}</span>
+                <p class="text-[11px] text-zinc-500 mt-0.5">${g.categoria} · ${g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar'}</p>
+                ${bsTxt ? `<p class="text-[11px] text-zinc-400 mt-0.5">${bsTxt}${autoBadge}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <span class="text-sm font-semibold text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
+                <button onclick="borrarItem('Gastos', '${g.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+      } else {
+        gastosCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Categoría</th><th class="pb-2.5 font-medium">Descripción</th><th class="pb-2.5 font-medium">En Bs (VES)</th><th class="pb-2.5 font-medium text-rose-500">Monto $</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${gFilt.map(g => {
+          const bsTxt = g.monto_bs > 0
+            ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
+            : '—';
+          const autoBadge = g.ref_tasa ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
+          return `<tr><td class="py-2.5"><span class="font-medium block">${g.categoria}</span><span class="text-[11px] ${g.tipo === 'Gasto Fijo' ? 'text-indigo-500' : 'text-zinc-500'}">${g.tipo === 'Gasto Fijo' ? 'Fijo (Q1+Q2)' : (g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar')}</span></td><td class="py-2.5">${g.descripcion}</td><td class="py-2.5 text-zinc-500">${bsTxt}${autoBadge}</td><td class="py-2.5 font-medium text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Gastos', '${g.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
+        }).join('')}</tbody></table></div>`;
+      }
+
+      const dMost = filtroDeudaActual === 'ACTIVAS' ? deudasPend : deudasOrd;
+      document.getElementById('lista-deudas').innerHTML = dMost.length ? dMost.map((d, idx) => {
+        const resta = Math.max(0, d.total - d.abonado);
+        const pct = Math.min(100, Math.round((d.abonado / d.total) * 100));
+        return `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">#${idx + 1}</span><span class="text-xs font-semibold">${d.concepto}</span></div><p class="text-[11px] text-zinc-500 tabular">Adquirida: <strong>${d.fecha_adquisicion}</strong> · Total ${fmtMonto('$' + d.total.toFixed(2))} · Abonado ${fmtMonto('$' + d.abonado.toFixed(2))}</p><div class="w-40 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width: ${pct}%"></div></div></div><div class="flex items-center gap-3 tabular"><div class="text-right"><span class="text-[10px] text-zinc-500 block">Pendiente</span><span class="text-sm font-semibold ${resta === 0 ? 'text-emerald-500' : 'text-amber-500'}">${fmtMonto('$' + resta.toFixed(2))}</span></div>${resta > 0 ? `<button onclick="abonarDeudaPrompt('${d.id}')" class="bg-zinc-200 hover:bg-emerald-600 dark:bg-zinc-800 dark:hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-[11px] font-medium">Abonar</button>` : '<span class="text-[11px] text-emerald-500 font-medium">Saldada</span>'}<button onclick="borrarItem('Deudas', '${d.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
+      }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No hay cuentas pendientes.</p>';
+
+      const comprasLista = estado.compras || [];
+      const sumFaltaCompras = comprasLista.filter(c => !c.comprado).reduce((a, b) => a + Math.max(0, b.monto_usd - b.ahorrado_usd), 0);
+      document.getElementById('total-compras-pend').innerText = montosOcultos ? '****' : '$' + sumFaltaCompras.toFixed(2);
+      document.getElementById('lista-compras').innerHTML = comprasLista.length ? comprasLista.map(c => {
+        const falta = Math.max(0, c.monto_usd - c.ahorrado_usd);
+        const pct = c.monto_usd > 0 ? Math.min(100, Math.round((c.ahorrado_usd / c.monto_usd) * 100)) : 0;
+        return `
+          <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3 ${c.comprado ? 'opacity-60' : ''}">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold ${c.comprado ? 'line-through' : ''}">${c.item}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-pink-500/10 text-pink-500 font-medium">${c.prioridad}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 tabular">Precio: <strong>${fmtMonto('$' + c.monto_usd.toFixed(2))}</strong> · Tengo apartado: <strong class="text-emerald-500">${fmtMonto('$' + c.ahorrado_usd.toFixed(2))}</strong> · Falta: <strong>${fmtMonto('$' + falta.toFixed(2))}</strong></p>
+              <div class="w-44 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-pink-500 h-full" style="width: ${pct}%"></div></div>
+            </div>
+            <div class="flex items-center gap-2 tabular shrink-0">
+              ${!c.comprado ? `<button onclick="abonarCompraPrompt('${c.id}')" class="bg-zinc-200 hover:bg-pink-600 dark:bg-zinc-800 dark:hover:bg-pink-600 hover:text-white px-2.5 py-1.5 rounded-lg text-[11px] font-medium">+ Anexar $</button>` : ''}
+              ${!c.comprado ? `<button onclick="marcarComprado('${c.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-medium">Comprar</button>` : '<span class="text-[11px] text-emerald-500 font-medium">Comprado</span>'}
+              <button onclick="borrarItem('Compras', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">Aún no has anotado nada que quieras comprar.</p>';
+
+      const divUsers = document.getElementById('lista-usuarios');
+      if (divUsers && usuarioActual.rol === 'Admin' && estado.usuarios) {
+        divUsers.innerHTML = estado.usuarios.map(u => `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex items-center justify-between"><div class="flex items-center gap-3"><span class="p-2 rounded-xl bg-sky-500/10 text-sky-500"><i data-lucide="user-check" class="w-4 h-4"></i></span><div><p class="text-xs font-semibold">${u.nombre} <span class="text-zinc-400 font-normal">(@${u.usuario})</span></p><div class="flex items-center gap-2 mt-0.5"><span class="text-[10px] px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">${u.rol}</span><span class="text-[11px] text-zinc-500 tabular">Base: ${fmtMonto('$' + u.salario_base)}/mes</span></div></div></div>${u.usuario !== 'admin' ? `<button onclick="borrarUsuario('${u.usuario}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '<span class="text-[11px] text-zinc-400">Principal</span>'}</div>`).join('');
+      }
+
+      if (vistaActual === 'dashboard') {
+        renderizarGraficos();
+      }
+      actualizarIconoOjo();
+    }
+
+    function submitPendiente(e) {
+      e.preventDefault();
+      const data = {
+        titulo: document.getElementById('pd-titulo').value,
+        categoria: document.getElementById('pd-categoria').value,
+        prioridad: document.getElementById('pd-prioridad').value,
+        fecha_limite: document.getElementById('pd-fecha').value,
+        notas: document.getElementById('pd-notas').value
+      };
+      setLoader(true, 'Guardando en Google Tasks...');
+      llamarBackend("agregarPendiente", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('pd-titulo').value = '';
+          document.getElementById('pd-notas').value = '';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function alternarPendiente(id, listId) {
+      setLoader(true, 'Actualizando Google Tasks...');
+      llamarBackend("togglePendiente", { id, listId, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function borrarPendiente(id, listId) {
+      if (!confirm('¿Eliminar esta tarea de Google Tasks?')) return;
+      setLoader(true, 'Eliminando...');
+      llamarBackend("eliminarPendienteTask", { id, listId, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitCompra(e) {
+      e.preventDefault();
+      const data = {
+        item: document.getElementById('cp-item').value,
+        monto_usd: document.getElementById('cp-monto').value,
+        ahorrado_usd: document.getElementById('cp-ahorrado').value,
+        prioridad: document.getElementById('cp-prioridad').value
+      };
+      setLoader(true, 'Guardando compra...');
+      llamarBackend("agregarCompraDeseada", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('cp-item').value = '';
+          document.getElementById('cp-monto').value = '';
+          document.getElementById('cp-ahorrado').value = '0';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function abonarCompraPrompt(id) {
+      const monto = prompt('¿Cuánto dinero quieres anexar para esta compra ($ USD)?');
+      if (!monto || isNaN(monto) || Number(monto) <= 0) return;
+      setLoader(true, 'Anexando dinero a la compra...');
+      llamarBackend("abonarCompraDeseada", { id, montoExtra: Number(monto), usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function marcarComprado(id) {
+      if (!confirm('¿Marcar esta compra como realizada y descontar el monto restante de "Tengo Hoy" en ' + quincenaActiva + '?')) return;
+      setLoader(true, 'Registrando compra...');
+      llamarBackend("comprarAhoraDeseo", { id, quincena: quincenaActiva, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitNuevoUsuario(e) {
+      e.preventDefault();
+      setLoader(true, 'Creando usuario...');
+      llamarBackend("crearUsuario", {
+        nuevoUsuario: document.getElementById('usr-login').value,
+        password: '301014',
+        nombre: document.getElementById('usr-nombre').value,
+        rol: document.getElementById('usr-rol').value,
+        salarioInicial: document.getElementById('usr-salario').value,
+        usuario: usuarioActual.usuario
+      }).then(data => {
+        setLoader(false);
+        if (data.ok) {
+          estado.usuarios = data.usuarios;
+          document.getElementById('usr-nombre').value = '';
+          document.getElementById('usr-login').value = '';
+          document.getElementById('usr-salario').value = '0';
+          renderizarTodo();
+        } else { alert(data.error); }
+      }).catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function borrarUsuario(usr) {
+      if (!confirm('¿Eliminar acceso de ' + usr + '?')) return;
+      setLoader(true, 'Eliminando...');
+      llamarBackend("eliminarUsuario", { usuarioBorrar: usr, usuario: usuarioActual.usuario })
+        .then(data => {
+          setLoader(false);
+          if (data.ok) { estado.usuarios = data.usuarios; renderizarTodo(); } else { alert(data.error); }
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function guardarParametros() {
+      cerrarModalConfig();
+      setLoader(true, 'Actualizando...');
+      llamarBackend("actualizarConfiguracion", {
+        salario: document.getElementById('input-salario').value,
+        tasaBinance: document.getElementById('input-tasa').value,
+        tasaBcv: document.getElementById('input-bcv').value,
+        tasaEuroBcv: document.getElementById('input-euro').value,
+        usuario: usuarioActual.usuario
+      }).then(data => { estado = data; renderizarTodo(); setLoader(false); })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitChatter(e) {
+      e.preventDefault();
+      const mod = document.getElementById('ch-modalidad').value;
+      const esBs = document.getElementById('ch-moneda').value !== 'USD';
+      const data = {
+        fecha: document.getElementById('ch-fecha').value,
+        quincena: document.getElementById('ch-quincena').value,
+        modalidad: mod,
+        detalle: document.getElementById('ch-detalle').value,
+        sumar_a_mano: mod === 'INGRESO_EXTRA' && document.getElementById('ch-sumar-mano').checked,
+        direccion: esBs ? 'BS_A_USD' : 'USD_DIRECT',
+        monto_base: !esBs ? document.getElementById('ch-venta').value : 0,
+        monto_bs: esBs ? document.getElementById('ch-bs').value : 0,
+        tasa: document.getElementById('ch-tasa').value
+      };
+      setLoader(true, 'Guardando...');
+      llamarBackend("agregarVentaChatter", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('ch-venta').value = '';
+          document.getElementById('ch-bs').value = '';
+          document.getElementById('ch-detalle').value = '';
+          document.getElementById('ch-preview').innerText = '$0.00';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitGasto(e) {
+      e.preventDefault();
+      const m = document.getElementById('gs-moneda').value;
+      let direccion = 'USD_DIRECT';
+      let montoUsd = 0;
+      let montoBs = 0;
+      let tasa = 1;
+
+      if (m.startsWith('USD_TO_BS_')) {
+        direccion = 'USD_A_BS';
+        montoUsd = document.getElementById('gs-usd-in').value;
+        tasa = document.getElementById('gs-tasa-u2b').value;
+      } else if (m.startsWith('BS_TO_USD_')) {
+        direccion = 'BS_A_USD';
+        montoBs = document.getElementById('gs-bs-in').value;
+        tasa = document.getElementById('gs-tasa-b2u').value;
+      } else {
+        direccion = 'USD_DIRECT';
+        montoUsd = document.getElementById('gs-usd-direct').value;
+      }
+
+      const data = {
+        fecha: document.getElementById('gs-fecha').value,
+        quincena: document.getElementById('gs-quincena').value,
+        tipo: document.getElementById('gs-tipo').value,
+        categoria: document.getElementById('gs-categoria').value,
+        descripcion: document.getElementById('gs-desc').value,
+        estado_pago: document.getElementById('gs-estado-pago').value,
+        direccion: direccion,
+        modo_moneda: m,
+        monto_usd: montoUsd,
+        monto_bs: montoBs,
+        tasa: tasa
+      };
+
+      setLoader(true, 'Registrando...');
+      llamarBackend("agregarGasto", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('gs-desc').value = '';
+          document.getElementById('gs-usd-in').value = '';
+          document.getElementById('gs-bs-in').value = '';
+          document.getElementById('gs-usd-direct').value = '';
+          document.getElementById('gs-preview-bs').innerText = '0.00 Bs (VES)';
+          document.getElementById('gs-preview-usd').innerText = '$0.00';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitDeuda(e) {
+      e.preventDefault();
+      const data = {
+        concepto: document.getElementById('db-concepto').value,
+        total: document.getElementById('db-total').value,
+        abonado: document.getElementById('db-abonado').value,
+        fecha_adquisicion: document.getElementById('db-fecha').value
+      };
+      setLoader(true, 'Guardando...');
+      llamarBackend("agregarDeuda", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('db-concepto').value = '';
+          document.getElementById('db-total').value = '';
+          document.getElementById('db-abonado').value = '0';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function abonarDeudaPrompt(id) {
+      const monto = prompt('Monto a abonar en $ USD:');
+      if (!monto || isNaN(monto) || Number(monto) <= 0) return;
+      setLoader(true, 'Abonando...');
+      llamarBackend("abonarDeuda", { id, montoAbono: Number(monto), usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function borrarItem(tabla, id) {
+      if (!confirm('¿Eliminar este registro?')) return;
+      setLoader(true, 'Eliminando...');
+      llamarBackend("eliminarRegistro", { tipoTabla: tabla, id, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function pedirPlanIA() {
+      const box = document.getElementById('resultado-ia');
+      box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
+      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario })
+        .then(data => {
+          const parsed = typeof data === "string" ? JSON.parse(data) : data;
+          if (parsed.error) { box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${parsed.error}`; }
+          else { box.innerText = parsed.plan; }
+        })
+        .catch(err => {
+          box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${err.message}`;
+        });
+    }
+  </script>
+</body>
+</html>
