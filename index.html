@@ -26,7 +26,7 @@
   <!-- PANTALLA DE INICIO DE SESIÓN -->
   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative">
     <div class="absolute top-5 right-5 flex items-center gap-2">
-      <button type="button" onclick="toggleOcultarMontos()" title="Ocultar / Mostrar montos" class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 shadow-xs">
+      <button type="button" id="btn-toggle-ojo-auth" onclick="toggleOcultarMontos()" title="Ocultar / Mostrar montos" class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 shadow-xs">
         <i data-lucide="eye" id="auth-eye-icon" class="w-5 h-5"></i>
       </button>
       <button type="button" onclick="toggleTema()" title="Cambiar tema" class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 shadow-xs">
@@ -227,11 +227,11 @@
               <span>Sincronizar Tasks</span>
             </button>
 
-            <button type="button" onclick="toggleOcultarMontos()" title="Ocultar / Mostrar montos" class="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+            <button type="button" id="btn-toggle-ojo" onclick="toggleOcultarMontos()" title="Ocultar / Mostrar montos" class="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
               <i data-lucide="eye" id="header-eye-icon" class="w-4 h-4"></i>
             </button>
 
-            <button type="button" onclick="toggleTema()" class="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
+            <button type="button" onclick="toggleTema()" title="Cambiar tema" class="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
               <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
               <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
             </button>
@@ -250,6 +250,7 @@
       </header>
 
       <main id="main-content" class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
+        <!-- RESUMEN PRINCIPAL: SOLO VISIBLE EN PANEL FINANCIERO -->
         <section id="finanzas-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-white dark:bg-zinc-900/60 border border-emerald-500/35 p-3.5 sm:p-4 rounded-2xl">
             <div class="flex items-center justify-between">
@@ -294,6 +295,7 @@
           </div>
         </section>
 
+        <!-- VISTA 1: PANEL FINANCIERO (DASHBOARD) -->
         <section id="sec-dashboard" class="tab-sec space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="bg-white hover:bg-zinc-100/70 dark:bg-zinc-900/40 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl text-left transition flex items-center gap-3.5">
@@ -345,6 +347,287 @@
           </div>
         </section>
 
+        <!-- VISTA 2: INGRESOS Y EXTRAS (INTERFAZ PROPIA) -->
+        <section id="sec-chatter" class="tab-sec hidden space-y-5">
+          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold">Módulo de Ingresos y Extras (<span class="q-label">Q1</span>)</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Registra comisiones Infloww (10%) o ingresos extra (100%) en su propia pantalla.</p>
+            </div>
+            <div class="flex items-center gap-6 tabular">
+              <div>
+                <span class="text-[11px] text-zinc-500 block">Acumulado en <span class="q-label">Q1</span></span>
+                <strong id="ch-total-quincena" class="text-base font-semibold text-emerald-500">$0.00</strong>
+              </div>
+              <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="text-xs px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">
+                Volver al Panel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
+              <h3 class="text-sm font-semibold mb-1">Registrar Ingreso</h3>
+              <p class="text-[11px] text-zinc-500 mb-4">Registra el neto de Infloww (10%) o algún ingreso extra completo (100%).</p>
+              <form onsubmit="submitChatter(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-zinc-500 block mb-1">Fecha</label><input type="date" id="ch-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
+                  <div><label class="text-zinc-500 block mb-1">Quincena</label><select id="ch-quincena" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Q1">Q1 (1-15)</option><option value="Q2">Q2 (16-30)</option></select></div>
+                </div>
+                <div>
+                  <label class="text-zinc-500 block mb-1">Tipo de Ingreso</label>
+                  <select id="ch-modalidad" onchange="toggleModalidadIngreso()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
+                    <option value="COMISION_10">Comisión Infloww (Gano el 10% al corte)</option>
+                    <option value="INGRESO_EXTRA">Ingreso Extra (Gano el 100%)</option>
+                  </select>
+                </div>
+                <div id="wrap-ch-detalle" class="hidden space-y-2.5">
+                  <div>
+                    <label class="text-zinc-500 block mb-1">Descripción del Ingreso Extra</label>
+                    <input type="text" id="ch-detalle" placeholder="Ej: Trabajito extra, bono..." class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
+                  </div>
+                  <label class="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                    <input type="checkbox" id="ch-sumar-mano" checked class="rounded border-zinc-400 text-emerald-500">
+                    <span>Sumar directo a "Tengo Hoy" de esa quincena</span>
+                  </label>
+                </div>
+                <div class="bg-zinc-100/70 dark:bg-zinc-950/90 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
+                  <label class="text-zinc-500 block">Moneda del ingreso</label>
+                  <select id="ch-moneda" onchange="toggleMonedaIngreso()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none">
+                    <option value="USD">Dólares / USDT ($)</option>
+                    <option value="BS_BINANCE">Bolívares (VES) → Tasa Binance</option>
+                    <option value="BS_BCV">Bolívares (VES) → Dólar BCV</option>
+                    <option value="BS_EURO">Bolívares (VES) → Euro BCV</option>
+                  </select>
+                  <div id="ch-box-usd">
+                    <label id="lbl-ch-monto" class="text-zinc-500 block mb-1">Monto Neto Infloww ($ USD)</label>
+                    <input type="number" id="ch-venta" step="0.01" placeholder="0.00" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 outline-none tabular">
+                  </div>
+                  <div id="ch-box-bs" class="hidden grid grid-cols-2 gap-2">
+                    <div><label class="text-zinc-500 block mb-1">Monto en Bs (VES)</label><input type="number" id="ch-bs" step="0.01" placeholder="0.00" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular"></div>
+                    <div><label class="text-zinc-500 block mb-1">Tasa aplicada</label><input type="number" id="ch-tasa" step="0.01" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular"></div>
+                  </div>
+                  <p class="text-[11px] text-emerald-600 dark:text-emerald-400 pt-1 tabular">Tu ganancia neta: <strong id="ch-preview">$0.00</strong></p>
+                </div>
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Registrar Ingreso</button>
+              </form>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
+              <h3 class="text-sm font-semibold mb-4">Ingresos Registrados (<span class="q-label">Q1</span>)</h3>
+              <div id="lista-chatter-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 3: CONTROL DE GASTOS (INTERFAZ PROPIA) -->
+        <section id="sec-gastos" class="tab-sec hidden space-y-5">
+          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold">Módulo de Control de Gastos (<span class="q-label">Q1</span>)</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Filtra por fijos o variables y registra gastos con conversión automática.</p>
+            </div>
+            <div class="flex items-center gap-6 tabular">
+              <div>
+                <span class="text-[11px] text-zinc-500 block">Total Gastos <span class="q-label">Q1</span></span>
+                <strong id="gs-total-quincena" class="text-base font-semibold text-rose-500">$0.00</strong>
+              </div>
+              <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="text-xs px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">
+                Volver al Panel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
+              <h3 class="text-sm font-semibold mb-4">Nuevo Gasto</h3>
+              <form onsubmit="submitGasto(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-zinc-500 block mb-1">Fecha</label><input type="date" id="gs-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
+                  <div id="wrap-gs-quincena"><label class="text-zinc-500 block mb-1">Quincena</label><select id="gs-quincena" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Q1">Q1</option><option value="Q2">Q2</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-zinc-500 block mb-1">Clasificación</label><select id="gs-tipo" onchange="toggleTipoGasto()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Gasto Variable">Gasto Variable</option><option value="Gasto Fijo">Gasto Fijo (Q1 + Q2)</option></select></div>
+                  <div><label class="text-zinc-500 block mb-1">Categoría</label><select id="gs-categoria" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Mercado / Comida">Mercado / Comida</option><option value="Internet / Servicios">Internet / Servicios</option><option value="Herramientas / Trabajo">Herramientas / Trabajo</option><option value="Vivienda">Vivienda</option><option value="Mascota">Mascota</option><option value="Salud / Farmacia">Salud / Farmacia</option><option value="Transporte / Delivery">Transporte / Delivery</option><option value="Personal / Ocio">Personal / Ocio</option><option value="Imprevistos">Imprevistos</option></select></div>
+                </div>
+                <p id="aviso-fijo" class="hidden text-[11px] text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3 py-2 rounded-xl">Aplica en Q1 + Q2 y su monto en Bs se actualizará solo con la tasa.</p>
+                <div>
+                  <label class="text-zinc-500 block mb-1">¿De dónde sale este dinero?</label>
+                  <select id="gs-estado-pago" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none font-medium">
+                    <option value="PAGADO_HOY">Ya lo pagué hoy (Restar de "Tengo Hoy")</option>
+                    <option value="POR_PAGAR">Por pagar al cobrar la quincena</option>
+                  </select>
+                </div>
+                <div><label class="text-zinc-500 block mb-1">Descripción</label><input type="text" id="gs-desc" placeholder="Ej: Comida delivery, Internet Fibra..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
+                <div class="bg-zinc-100/70 dark:bg-zinc-950/90 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
+                  <label class="text-zinc-500 block font-medium">Modo de Moneda y Conversión</label>
+                  <select id="gs-moneda" onchange="toggleMoneda()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none font-medium">
+                    <option value="USD_DIRECT">Dólares / USDT directo (Ej: $20 comida)</option>
+                    <option value="USD_TO_BS_BCV">Dólares ($) → Bolívares VES (Dólar BCV)</option>
+                    <option value="USD_TO_BS_BINANCE">Dólares ($) → Bolívares VES (Tasa Binance)</option>
+                    <option value="USD_TO_BS_EURO">Dólares ($) → Bolívares VES (Euro BCV)</option>
+                    <option value="BS_TO_USD_BINANCE">Bolívares (VES) → Dólares (Tasa Binance)</option>
+                    <option value="BS_TO_USD_BCV">Bolívares (VES) → Dólares (Dólar BCV)</option>
+                    <option value="BS_TO_USD_EURO">Bolívares (VES) → Dólares (Euro BCV)</option>
+                  </select>
+                  <div id="box-usd-direct">
+                    <label class="text-zinc-500 block mb-1">Monto en $ USD</label>
+                    <input type="number" id="gs-usd-direct" step="0.01" placeholder="Ej: 20.00" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
+                  </div>
+                  <div id="box-usd-to-bs" class="hidden grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="text-zinc-500 block mb-1">Monto en $ USD</label>
+                      <input type="number" id="gs-usd-in" step="0.01" placeholder="Ej: 35.00" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
+                    </div>
+                    <div>
+                      <label class="text-zinc-500 block mb-1">Tasa aplicada</label>
+                      <input type="number" id="gs-tasa-u2b" step="0.01" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
+                    </div>
+                    <p class="col-span-2 text-[11px] text-sky-600 dark:text-sky-400 tabular">Total a pagar en Bs: <strong id="gs-preview-bs">0.00 Bs (VES)</strong></p>
+                  </div>
+                  <div id="box-bs-to-usd" class="hidden grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="text-zinc-500 block mb-1">Monto en Bs (VES)</label>
+                      <input type="number" id="gs-bs-in" step="0.01" placeholder="0.00" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
+                    </div>
+                    <div>
+                      <label class="text-zinc-500 block mb-1">Tasa aplicada</label>
+                      <input type="number" id="gs-tasa-b2u" step="0.01" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
+                    </div>
+                    <p class="col-span-2 text-[11px] text-emerald-600 dark:text-emerald-400 tabular">Equivalente en $: <strong id="gs-preview-usd">$0.00</strong></p>
+                  </div>
+                </div>
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Registrar Gasto</button>
+              </form>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="text-sm font-semibold">Gastos (<span class="q-label">Q1</span>)</h3>
+                <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px]">
+                  <button type="button" onclick="filtrarGastosUI('TODOS')" id="fg-TODOS" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Todos</button>
+                  <button type="button" onclick="filtrarGastosUI('Gasto Fijo')" id="fg-FIJO" class="px-2.5 py-1 rounded-md text-zinc-500">Fijos</button>
+                  <button type="button" onclick="filtrarGastosUI('Gasto Variable')" id="fg-VAR" class="px-2.5 py-1 rounded-md text-zinc-500">Variables</button>
+                </div>
+              </div>
+              <div id="lista-gastos-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 4: DEUDAS Y CUENTAS (INTERFAZ PROPIA) -->
+        <section id="sec-deudas" class="tab-sec hidden space-y-5">
+          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold">Módulo de Deudas y Cuentas por Pagar</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Registra abonos y revisa cuentas pendientes ordenadas por antigüedad.</p>
+            </div>
+            <div class="flex items-center gap-6 tabular">
+              <div>
+                <span class="text-[11px] text-zinc-500 block">Saldo Pendiente Total</span>
+                <strong id="db-total-pendiente" class="text-base font-semibold text-amber-500">$0.00</strong>
+              </div>
+              <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="text-xs px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">
+                Volver al Panel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
+              <h3 class="text-sm font-semibold mb-1">Nueva Cuenta por Pagar</h3>
+              <p class="text-[11px] text-zinc-500 mb-4">La IA leerá desde cuándo tienes la deuda para darle prioridad automática.</p>
+              <form onsubmit="submitDeuda(event)" class="space-y-3 text-xs">
+                <div><label class="text-zinc-500 block mb-1">Concepto o Acreedor</label><input type="text" id="db-concepto" placeholder="Ej: Préstamo, cuota, servicio..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="text-zinc-500 block mb-1">Total ($)</label><input type="number" id="db-total" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
+                  <div><label class="text-zinc-500 block mb-1">Abonado ($)</label><input type="number" id="db-abonado" step="0.01" value="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
+                </div>
+                <div><label class="text-zinc-500 block mb-1">¿Desde cuándo tienes esta deuda?</label><input type="date" id="db-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Agregar Cuenta</button>
+              </form>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h3 class="text-sm font-semibold">Cuentas · <span id="filtro-deuda-lbl" class="text-zinc-500 font-normal">Activas</span></h3>
+                <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px]">
+                  <button type="button" onclick="filtrarDeudasUI('ACTIVAS')" id="fd-ACT" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Pendientes</button>
+                  <button type="button" onclick="filtrarDeudasUI('TODAS')" id="fd-ALL" class="px-2.5 py-1 rounded-md text-zinc-500">Todas</button>
+                </div>
+              </div>
+              <div id="lista-deudas" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 5: QUIERO COMPRAR (INTERFAZ PROPIA) -->
+        <section id="sec-compras" class="tab-sec hidden space-y-5">
+          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold">Módulo de Compras Deseadas</h2>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Aparta dinero para tus metas o compras y márcalas como realizadas.</p>
+            </div>
+            <div class="flex items-center gap-6 tabular">
+              <div>
+                <span class="text-[11px] text-zinc-500 block">Falta por Apartar</span>
+                <strong id="total-compras-pend" class="text-base font-semibold text-pink-500">$0.00</strong>
+              </div>
+              <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="text-xs px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">
+                Volver al Panel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
+              <h3 class="text-sm font-semibold mb-1">Anotar Compra Deseada</h3>
+              <p class="text-[11px] text-zinc-500 mb-4">Guarda lo que quieres comprar y cuánto dinero ya recibiste o apartaste para eso.</p>
+              <form onsubmit="submitCompra(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="text-zinc-500 block mb-1">¿Qué quieres comprar?</label>
+                  <input type="text" id="cp-item" placeholder="Ej: Zapatos, audífonos, silla..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-zinc-500 block mb-1">Precio total ($)</label>
+                    <input type="number" id="cp-monto" step="0.01" placeholder="0.00" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+                  </div>
+                  <div>
+                    <label class="text-zinc-500 block mb-1">Ya tengo para esto ($)</label>
+                    <input type="number" id="cp-ahorrado" step="0.01" value="0" placeholder="Ej: 10.00" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+                  </div>
+                </div>
+                <div>
+                  <label class="text-zinc-500 block mb-1">Prioridad</label>
+                  <select id="cp-prioridad" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+                    <option value="Alta">Alta</option>
+                    <option value="Normal" selected>Normal</option>
+                    <option value="Baja">Baja / Capricho</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Guardar en mi Lista</button>
+              </form>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
+              <h3 class="text-sm font-semibold mb-4">Lista de Compras Deseadas</h3>
+              <div id="lista-compras" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VISTA 6: PLANIFICADOR IA -->
+        <section id="sec-ia" class="tab-sec hidden bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+            <div class="flex items-center gap-3">
+              <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+              <div><h2 class="text-sm font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Te dice qué abonar hoy, qué pagar al cobrar y si puedes o debes ahorrar para tus compras.</p></div>
+            </div>
+            <button type="button" onclick="pedirPlanIA()" class="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
+              <i data-lucide="zap" class="w-4 h-4"></i><span>Analizar <span class="q-label">Q1</span></span>
+            </button>
+          </div>
+          <div id="resultado-ia" class="mt-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap bg-zinc-50 dark:bg-zinc-950/80 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 min-h-[160px]">Haz clic en "Analizar" para ver el plan concreto de qué pagar primero y qué hacer con tus compras deseadas.</div>
+        </section>
+
+        <!-- VISTA 7: CRM GOOGLE TASKS -->
         <section id="sec-pendientes" class="tab-sec hidden space-y-5">
           <div id="tasks-error-banner" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs px-4 py-3 rounded-xl"></div>
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -403,212 +686,7 @@
           </div>
         </section>
 
-        <section id="sec-chatter" class="tab-sec hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
-            <h2 class="text-sm font-semibold mb-1">Registrar Ingreso</h2>
-            <p class="text-[11px] text-zinc-500 mb-4">Registra el neto de Infloww (10%) o algún ingreso extra completo (100%).</p>
-            <form onsubmit="submitChatter(event)" class="space-y-3 text-xs">
-              <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-zinc-500 block mb-1">Fecha</label><input type="date" id="ch-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
-                <div><label class="text-zinc-500 block mb-1">Quincena</label><select id="ch-quincena" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Q1">Q1 (1-15)</option><option value="Q2">Q2 (16-30)</option></select></div>
-              </div>
-              <div>
-                <label class="text-zinc-500 block mb-1">Tipo de Ingreso</label>
-                <select id="ch-modalidad" onchange="toggleModalidadIngreso()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
-                  <option value="COMISION_10">Comisión Infloww (Gano el 10% al corte)</option>
-                  <option value="INGRESO_EXTRA">Ingreso Extra (Gano el 100%)</option>
-                </select>
-              </div>
-              <div id="wrap-ch-detalle" class="hidden space-y-2.5">
-                <div>
-                  <label class="text-zinc-500 block mb-1">Descripción del Ingreso Extra</label>
-                  <input type="text" id="ch-detalle" placeholder="Ej: Trabajito extra, bono..." class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
-                </div>
-                <label class="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-300 cursor-pointer">
-                  <input type="checkbox" id="ch-sumar-mano" checked class="rounded border-zinc-400 text-emerald-500">
-                  <span>Sumar directo a "Tengo Hoy" de esa quincena</span>
-                </label>
-              </div>
-              <div class="bg-zinc-100/70 dark:bg-zinc-950/90 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
-                <label class="text-zinc-500 block">Moneda del ingreso</label>
-                <select id="ch-moneda" onchange="toggleMonedaIngreso()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none">
-                  <option value="USD">Dólares / USDT ($)</option>
-                  <option value="BS_BINANCE">Bolívares (VES) → Tasa Binance</option>
-                  <option value="BS_BCV">Bolívares (VES) → Dólar BCV</option>
-                  <option value="BS_EURO">Bolívares (VES) → Euro BCV</option>
-                </select>
-                <div id="ch-box-usd">
-                  <label id="lbl-ch-monto" class="text-zinc-500 block mb-1">Monto Neto Infloww ($ USD)</label>
-                  <input type="number" id="ch-venta" step="0.01" placeholder="0.00" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 outline-none tabular">
-                </div>
-                <div id="ch-box-bs" class="hidden grid grid-cols-2 gap-2">
-                  <div><label class="text-zinc-500 block mb-1">Monto en Bs (VES)</label><input type="number" id="ch-bs" step="0.01" placeholder="0.00" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular"></div>
-                  <div><label class="text-zinc-500 block mb-1">Tasa aplicada</label><input type="number" id="ch-tasa" step="0.01" oninput="previewComision()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular"></div>
-                </div>
-                <p class="text-[11px] text-emerald-600 dark:text-emerald-400 pt-1 tabular">Tu ganancia neta: <strong id="ch-preview">$0.00</strong></p>
-              </div>
-              <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Registrar Ingreso</button>
-            </form>
-          </div>
-          <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
-            <h3 class="text-sm font-semibold mb-4">Ingresos Registrados (<span class="q-label">Q1</span>)</h3>
-            <div id="lista-chatter-container"></div>
-          </div>
-        </section>
-
-        <section id="sec-gastos" class="tab-sec hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
-            <h2 class="text-sm font-semibold mb-4">Nuevo Gasto</h2>
-            <form onsubmit="submitGasto(event)" class="space-y-3 text-xs">
-              <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-zinc-500 block mb-1">Fecha</label><input type="date" id="gs-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
-                <div id="wrap-gs-quincena"><label class="text-zinc-500 block mb-1">Quincena</label><select id="gs-quincena" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Q1">Q1</option><option value="Q2">Q2</option></select></div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-zinc-500 block mb-1">Clasificación</label><select id="gs-tipo" onchange="toggleTipoGasto()" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Gasto Variable">Gasto Variable</option><option value="Gasto Fijo">Gasto Fijo (Q1 + Q2)</option></select></div>
-                <div><label class="text-zinc-500 block mb-1">Categoría</label><select id="gs-categoria" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"><option value="Mercado / Comida">Mercado / Comida</option><option value="Internet / Servicios">Internet / Servicios</option><option value="Herramientas / Trabajo">Herramientas / Trabajo</option><option value="Vivienda">Vivienda</option><option value="Mascota">Mascota</option><option value="Salud / Farmacia">Salud / Farmacia</option><option value="Transporte / Delivery">Transporte / Delivery</option><option value="Personal / Ocio">Personal / Ocio</option><option value="Imprevistos">Imprevistos</option></select></div>
-              </div>
-              <p id="aviso-fijo" class="hidden text-[11px] text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3 py-2 rounded-xl">Aplica en Q1 + Q2 y su monto en Bs se actualizará solo con la tasa.</p>
-              <div>
-                <label class="text-zinc-500 block mb-1">¿De dónde sale este dinero?</label>
-                <select id="gs-estado-pago" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none font-medium">
-                  <option value="PAGADO_HOY">Ya lo pagué hoy (Restar de "Tengo Hoy")</option>
-                  <option value="POR_PAGAR">Por pagar al cobrar la quincena</option>
-                </select>
-              </div>
-              <div><label class="text-zinc-500 block mb-1">Descripción</label><input type="text" id="gs-desc" placeholder="Ej: Comida delivery, Internet Fibra..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
-              <div class="bg-zinc-100/70 dark:bg-zinc-950/90 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
-                <label class="text-zinc-500 block font-medium">Modo de Moneda y Conversión</label>
-                <select id="gs-moneda" onchange="toggleMoneda()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none font-medium">
-                  <option value="USD_DIRECT">Dólares / USDT directo (Ej: $20 comida)</option>
-                  <option value="USD_TO_BS_BCV">Dólares ($) → Bolívares VES (Dólar BCV)</option>
-                  <option value="USD_TO_BS_BINANCE">Dólares ($) → Bolívares VES (Tasa Binance)</option>
-                  <option value="USD_TO_BS_EURO">Dólares ($) → Bolívares VES (Euro BCV)</option>
-                  <option value="BS_TO_USD_BINANCE">Bolívares (VES) → Dólares (Tasa Binance)</option>
-                  <option value="BS_TO_USD_BCV">Bolívares (VES) → Dólares (Dólar BCV)</option>
-                  <option value="BS_TO_USD_EURO">Bolívares (VES) → Dólares (Euro BCV)</option>
-                </select>
-                <div id="box-usd-direct">
-                  <label class="text-zinc-500 block mb-1">Monto en $ USD</label>
-                  <input type="number" id="gs-usd-direct" step="0.01" placeholder="Ej: 20.00" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
-                </div>
-                <div id="box-usd-to-bs" class="hidden grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="text-zinc-500 block mb-1">Monto en $ USD</label>
-                    <input type="number" id="gs-usd-in" step="0.01" placeholder="Ej: 35.00" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
-                  </div>
-                  <div>
-                    <label class="text-zinc-500 block mb-1">Tasa aplicada</label>
-                    <input type="number" id="gs-tasa-u2b" step="0.01" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
-                  </div>
-                  <p class="col-span-2 text-[11px] text-sky-600 dark:text-sky-400 tabular">Total a pagar en Bs: <strong id="gs-preview-bs">0.00 Bs (VES)</strong></p>
-                </div>
-                <div id="box-bs-to-usd" class="hidden grid grid-cols-2 gap-2">
-                  <div>
-                    <label class="text-zinc-500 block mb-1">Monto en Bs (VES)</label>
-                    <input type="number" id="gs-bs-in" step="0.01" placeholder="0.00" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
-                  </div>
-                  <div>
-                    <label class="text-zinc-500 block mb-1">Tasa aplicada</label>
-                    <input type="number" id="gs-tasa-b2u" step="0.01" oninput="previewConversionGasto()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-2 outline-none tabular">
-                  </div>
-                  <p class="col-span-2 text-[11px] text-emerald-600 dark:text-emerald-400 tabular">Equivalente en $: <strong id="gs-preview-usd">$0.00</strong></p>
-                </div>
-              </div>
-              <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Registrar Gasto</button>
-            </form>
-          </div>
-          <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 class="text-sm font-semibold">Gastos (<span class="q-label">Q1</span>)</h3>
-              <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px]">
-                <button type="button" onclick="filtrarGastosUI('TODOS')" id="fg-TODOS" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Todos</button>
-                <button type="button" onclick="filtrarGastosUI('Gasto Fijo')" id="fg-FIJO" class="px-2.5 py-1 rounded-md text-zinc-500">Fijos</button>
-                <button type="button" onclick="filtrarGastosUI('Gasto Variable')" id="fg-VAR" class="px-2.5 py-1 rounded-md text-zinc-500">Variables</button>
-              </div>
-            </div>
-            <div id="lista-gastos-container"></div>
-          </div>
-        </section>
-
-        <section id="sec-deudas" class="tab-sec hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
-            <h2 class="text-sm font-semibold mb-1">Nueva Cuenta por Pagar</h2>
-            <p class="text-[11px] text-zinc-500 mb-4">La IA leerá desde cuándo tienes la deuda para darle prioridad automática.</p>
-            <form onsubmit="submitDeuda(event)" class="space-y-3 text-xs">
-              <div><label class="text-zinc-500 block mb-1">Concepto o Acreedor</label><input type="text" id="db-concepto" placeholder="Ej: Préstamo, cuota, servicio..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
-              <div class="grid grid-cols-2 gap-2">
-                <div><label class="text-zinc-500 block mb-1">Total ($)</label><input type="number" id="db-total" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
-                <div><label class="text-zinc-500 block mb-1">Abonado ($)</label><input type="number" id="db-abonado" step="0.01" value="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
-              </div>
-              <div><label class="text-zinc-500 block mb-1">¿Desde cuándo tienes esta deuda?</label><input type="date" id="db-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
-              <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Agregar Cuenta</button>
-            </form>
-          </div>
-          <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h3 class="text-sm font-semibold">Cuentas · <span id="filtro-deuda-lbl" class="text-zinc-500 font-normal">Activas</span></h3>
-              <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px]">
-                <button type="button" onclick="filtrarDeudasUI('ACTIVAS')" id="fd-ACT" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Pendientes</button>
-                <button type="button" onclick="filtrarDeudasUI('TODAS')" id="fd-ALL" class="px-2.5 py-1 rounded-md text-zinc-500">Todas</button>
-              </div>
-            </div>
-            <div id="lista-deudas" class="space-y-2.5"></div>
-          </div>
-        </section>
-
-        <section id="sec-compras" class="tab-sec hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
-            <h2 class="text-sm font-semibold mb-1">Anotar Compra Deseada</h2>
-            <p class="text-[11px] text-zinc-500 mb-4">Guarda lo que quieres comprar y cuánto dinero ya recibiste o apartaste para eso.</p>
-            <form onsubmit="submitCompra(event)" class="space-y-3 text-xs">
-              <div>
-                <label class="text-zinc-500 block mb-1">¿Qué quieres comprar?</label>
-                <input type="text" id="cp-item" placeholder="Ej: Zapatos, audífonos, silla..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-zinc-500 block mb-1">Precio total ($)</label>
-                  <input type="number" id="cp-monto" step="0.01" placeholder="0.00" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
-                </div>
-                <div>
-                  <label class="text-zinc-500 block mb-1">Ya tengo para esto ($)</label>
-                  <input type="number" id="cp-ahorrado" step="0.01" value="0" placeholder="Ej: 10.00" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
-                </div>
-              </div>
-              <div>
-                <label class="text-zinc-500 block mb-1">Prioridad</label>
-                <select id="cp-prioridad" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
-                  <option value="Alta">Alta</option>
-                  <option value="Normal" selected>Normal</option>
-                  <option value="Baja">Baja / Capricho</option>
-                </select>
-              </div>
-              <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-2.5 rounded-xl transition">Guardar en mi Lista</button>
-            </form>
-          </div>
-          <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-semibold">Lo que Quiero Comprar</h3>
-              <span id="total-compras-pend" class="text-xs font-semibold text-pink-500 tabular">Falta: $0.00</span>
-            </div>
-            <div id="lista-compras" class="space-y-2.5"></div>
-          </div>
-        </section>
-
-        <section id="sec-ia" class="tab-sec hidden bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl">
-          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
-            <div class="flex items-center gap-3">
-              <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
-              <div><h2 class="text-sm font-semibold">Plan Concreto de Pagos y Compras con IA</h2><p class="text-xs text-zinc-500 mt-0.5">Te dice qué abonar hoy, qué pagar al cobrar y si puedes o debes ahorrar para tus compras.</p></div>
-            </div>
-            <button type="button" onclick="pedirPlanIA()" class="bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
-              <i data-lucide="zap" class="w-4 h-4"></i><span>Analizar <span class="q-label">Q1</span></span>
-            </button>
-          </div>
-          <div id="resultado-ia" class="mt-4 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300 whitespace-pre-wrap bg-zinc-50 dark:bg-zinc-950/80 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/80 min-h-[160px]">Haz clic en "Analizar" para ver el plan concreto de qué pagar primero y qué hacer con tus compras deseadas.</div>
-        </section>
-
+        <!-- VISTA 8: USUARIOS -->
         <section id="sec-usuarios" class="tab-sec hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-5 rounded-2xl h-fit">
             <div class="flex items-center gap-2.5 mb-1">
@@ -773,10 +851,10 @@
 
     function actualizarIconoOjo() {
       const nombreIcono = montosOcultos ? 'eye-off' : 'eye';
-      const hIcon = document.getElementById('header-eye-icon');
-      const aIcon = document.getElementById('auth-eye-icon');
-      if (hIcon) hIcon.setAttribute('data-lucide', nombreIcono);
-      if (aIcon) aIcon.setAttribute('data-lucide', nombreIcono);
+      const hBtn = document.getElementById('btn-toggle-ojo');
+      const aBtn = document.getElementById('btn-toggle-ojo-auth');
+      if (hBtn) hBtn.innerHTML = `<i data-lucide="${nombreIcono}" id="header-eye-icon" class="w-4 h-4"></i>`;
+      if (aBtn) aBtn.innerHTML = `<i data-lucide="${nombreIcono}" id="auth-eye-icon" class="w-5 h-5"></i>`;
       lucide.createIcons();
     }
 
@@ -788,19 +866,20 @@
     }
 
     function actualizarVisibilidadPorEntorno() {
+      const esDashboard = vistaActual === 'dashboard';
       const esCRM = vistaActual === 'pendientes';
       const esSoloAdmin = vistaActual === 'usuarios';
-      const mostrarFinanzas = !esCRM && !esSoloAdmin;
+      const mostrarFinanzasHeader = !esCRM && !esSoloAdmin;
 
-      document.getElementById('finanzas-kpi-cards').classList.toggle('hidden', !mostrarFinanzas);
-      document.getElementById('header-finanzas-controls').classList.toggle('hidden', !mostrarFinanzas);
+      document.getElementById('finanzas-kpi-cards').classList.toggle('hidden', !esDashboard);
+      document.getElementById('header-finanzas-controls').classList.toggle('hidden', !mostrarFinanzasHeader);
 
       const btnSyncTasks = document.getElementById('btn-sync-tasks');
       btnSyncTasks.classList.toggle('hidden', !esCRM);
       btnSyncTasks.classList.toggle('flex', esCRM);
 
       const mobRates = document.getElementById('mobile-rates-strip');
-      if (esMovil && mostrarFinanzas) {
+      if (esMovil && mostrarFinanzasHeader) {
         mobRates.classList.remove('hidden');
         mobRates.classList.add('flex');
       } else {
@@ -1296,472 +1375,4 @@
       const mGs = document.getElementById('gs-moneda').value;
       if (mGs === 'USD_TO_BS_BCV') document.getElementById('gs-tasa-u2b').value = tBcv;
       if (mGs === 'USD_TO_BS_BINANCE') document.getElementById('gs-tasa-u2b').value = tBin;
-      if (mGs === 'USD_TO_BS_EURO') document.getElementById('gs-tasa-u2b').value = tEur;
-      if (mGs === 'BS_TO_USD_BINANCE') document.getElementById('gs-tasa-b2u').value = tBin;
-      if (mGs === 'BS_TO_USD_BCV') document.getElementById('gs-tasa-b2u').value = tBcv;
-      if (mGs === 'BS_TO_USD_EURO') document.getElementById('gs-tasa-b2u').value = tEur;
-
-      const mCh = document.getElementById('ch-moneda').value;
-      if (mCh === 'BS_BINANCE') document.getElementById('ch-tasa').value = tBin;
-      if (mCh === 'BS_BCV') document.getElementById('ch-tasa').value = tBcv;
-      if (mCh === 'BS_EURO') document.getElementById('ch-tasa').value = tEur;
-
-      const ventasQ = estado.chatter.filter(c => c.quincena === quincenaActiva);
-      const sumCom = ventasQ.reduce((a, b) => a + b.comision, 0);
-      const porCobrarQ = baseQ + sumCom;
-
-      const gFijos = estado.gastos.filter(g => g.tipo === 'Gasto Fijo');
-      const gVar = estado.gastos.filter(g => g.tipo === 'Gasto Variable' && g.quincena === quincenaActiva);
-      const gastosQ = [...gFijos, ...gVar];
-      const sumGastosTotal = gastosQ.reduce((a, b) => a + b.monto_usd, 0);
-      const gastosPendientesPago = gastosQ.filter(g => g.estado_pago === 'POR_PAGAR').reduce((a, b) => a + b.monto_usd, 0);
-
-      const balanceUnificado = (saldoHoy + porCobrarQ) - gastosPendientesPago;
-      const deudaGlobal = estado.deudas.reduce((a, d) => a + Math.max(0, d.total - d.abonado), 0);
-
-      document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + saldoHoy.toFixed(2));
-      document.getElementById('card-tengo-hoy-bs').innerText = montosOcultos
-        ? '≈ **** Bs (Binance)'
-        : `≈ ${(saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
-      document.getElementById('card-ingreso').innerText = fmtMonto('$' + porCobrarQ.toFixed(2));
-      document.getElementById('card-desglose-ingreso').innerText = montosOcultos
-        ? 'Base **** + **** extras'
-        : `Base $${baseQ.toFixed(2)} + $${sumCom.toFixed(2)} extras`;
-      document.getElementById('card-libre').innerText = fmtMonto('$' + balanceUnificado.toFixed(2));
-      document.getElementById('card-desglose-gastos').innerText = montosOcultos
-        ? `Gastos ${quincenaActiva}: ****`
-        : `Gastos ${quincenaActiva}: $${sumGastosTotal.toFixed(2)}`;
-      document.getElementById('card-deudas').innerText = fmtMonto('$' + deudaGlobal.toFixed(2));
-
-      const deudasOrd = [...estado.deudas].sort((a, b) => a.fecha_adquisicion.localeCompare(b.fecha_adquisicion));
-      const deudasPend = deudasOrd.filter(d => (d.total - d.abonado) > 0);
-
-      document.getElementById('dash-gastos-preview').innerHTML = gastosQ.length ? gastosQ.slice(-4).reverse().map(g => `
-        <div class="py-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="font-medium block truncate">${g.descripcion}</span>
-            <span class="text-zinc-500 block text-[11px]">${g.categoria} · ${g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar al corte'}</span>
-          </div>
-          <div class="text-right shrink-0 tabular">
-            <span class="text-rose-500 font-medium block">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
-            ${g.monto_bs > 0 ? `<span class="text-[10px] text-zinc-400 block">${montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs'}</span>` : ''}
-          </div>
-        </div>
-      `).join('') : '<p class="py-4 text-zinc-500">Sin gastos en esta quincena.</p>';
-
-      document.getElementById('dash-deudas-preview').innerHTML = deudasPend.length ? deudasPend.slice(0, 4).map((d, idx) => `
-        <div class="py-2.5 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <span class="font-medium block truncate">#${idx + 1} ${d.concepto}</span>
-            <span class="text-zinc-500 block text-[11px]">Adquirida: ${d.fecha_adquisicion}</span>
-          </div>
-          <span class="text-amber-500 font-medium tabular shrink-0">${fmtMonto('$' + (d.total - d.abonado).toFixed(2))}</span>
-        </div>
-      `).join('') : '<p class="py-4 text-zinc-500">Sin deudas pendientes.</p>';
-
-      const errBanner = document.getElementById('tasks-error-banner');
-      if (estado.tasks_error) {
-        errBanner.innerText = 'Aviso de Google Tasks: ' + estado.tasks_error;
-        errBanner.classList.remove('hidden');
-      } else {
-        errBanner.classList.add('hidden');
-      }
-
-      const pendList = estado.pendientes || [];
-      const pendActivos = pendList.filter(p => !p.completado);
-
-      document.getElementById('contador-pendientes').innerText = pendActivos.length + ' activas';
-      document.getElementById('lista-pendientes').innerHTML = pendList.length ? pendList.map(p => `
-        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex items-center justify-between gap-3 ${p.completado ? 'opacity-55' : ''}">
-          <div class="flex items-start gap-3 min-w-0">
-            <button type="button" onclick="alternarPendiente('${p.id}', '${p.listId || '@default'}')" class="mt-0.5 w-5 h-5 rounded-md border ${p.completado ? 'bg-violet-600 border-violet-600 text-white' : 'border-zinc-400 dark:border-zinc-700'} flex items-center justify-center shrink-0">
-              ${p.completado ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-            </button>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-semibold ${p.completado ? 'line-through' : ''}">${p.titulo}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-500 font-medium">${p.categoria}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">${p.prioridad}</span>
-              </div>
-              <p class="text-[11px] text-zinc-500 mt-0.5">Fecha: ${p.fecha_limite}${p.notas ? ' · ' + p.notas : ''}</p>
-            </div>
-          </div>
-          <button onclick="borrarPendiente('${p.id}', '${p.listId || '@default'}')" class="text-zinc-400 hover:text-rose-500 shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-        </div>
-      `).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No tienes tareas pendientes en Google Tasks.</p>';
-
-      const chatCont = document.getElementById('lista-chatter-container');
-      if (!ventasQ.length) {
-        chatCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin ingresos extras en esta quincena.</p>';
-      } else if (esMovil) {
-        chatCont.innerHTML = '<div class="space-y-2.5 tabular">' + ventasQ.map(c => `
-          <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-            <div>
-              <p class="text-xs font-semibold">${c.detalle}</p>
-              <p class="text-[11px] text-zinc-500 mt-0.5">${c.fecha} · Base ${fmtMonto('$' + c.monto_base.toFixed(2))}</p>
-            </div>
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-semibold text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</span>
-              <button onclick="borrarItem('Chatter', '${c.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-          </div>
-        `).join('') + '</div>';
-      } else {
-        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${c.fecha}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
-      }
-
-      const gFilt = filtroGastoActual === 'TODOS' ? gastosQ : gastosQ.filter(g => g.tipo === filtroGastoActual);
-      const gastosCont = document.getElementById('lista-gastos-container');
-      if (!gFilt.length) {
-        gastosCont.innerHTML = '<p class="py-6 text-center text-xs text-zinc-500">Sin gastos bajo este filtro.</p>';
-      } else if (esMovil) {
-        gastosCont.innerHTML = '<div class="space-y-2.5 tabular">' + gFilt.map(g => {
-          const bsTxt = g.monto_bs > 0
-            ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
-            : '';
-          const autoBadge = g.ref_tasa ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
-          return `
-            <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <span class="text-xs font-semibold block truncate">${g.descripcion}</span>
-                <p class="text-[11px] text-zinc-500 mt-0.5">${g.categoria} · ${g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar'}</p>
-                ${bsTxt ? `<p class="text-[11px] text-zinc-400 mt-0.5">${bsTxt}${autoBadge}</p>` : ''}
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <span class="text-sm font-semibold text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
-                <button onclick="borrarItem('Gastos', '${g.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-              </div>
-            </div>
-          `;
-        }).join('') + '</div>';
-      } else {
-        gastosCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Categoría</th><th class="pb-2.5 font-medium">Descripción</th><th class="pb-2.5 font-medium">En Bs (VES)</th><th class="pb-2.5 font-medium text-rose-500">Monto $</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${gFilt.map(g => {
-          const bsTxt = g.monto_bs > 0
-            ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
-            : '—';
-          const autoBadge = g.ref_tasa ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
-          return `<tr><td class="py-2.5"><span class="font-medium block">${g.categoria}</span><span class="text-[11px] ${g.tipo === 'Gasto Fijo' ? 'text-indigo-500' : 'text-zinc-500'}">${g.tipo === 'Gasto Fijo' ? 'Fijo (Q1+Q2)' : (g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar')}</span></td><td class="py-2.5">${g.descripcion}</td><td class="py-2.5 text-zinc-500">${bsTxt}${autoBadge}</td><td class="py-2.5 font-medium text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Gastos', '${g.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
-        }).join('')}</tbody></table></div>`;
-      }
-
-      const dMost = filtroDeudaActual === 'ACTIVAS' ? deudasPend : deudasOrd;
-      document.getElementById('lista-deudas').innerHTML = dMost.length ? dMost.map((d, idx) => {
-        const resta = Math.max(0, d.total - d.abonado);
-        const pct = Math.min(100, Math.round((d.abonado / d.total) * 100));
-        return `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3"><div class="space-y-1"><div class="flex items-center gap-2"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">#${idx + 1}</span><span class="text-xs font-semibold">${d.concepto}</span></div><p class="text-[11px] text-zinc-500 tabular">Adquirida: <strong>${d.fecha_adquisicion}</strong> · Total ${fmtMonto('$' + d.total.toFixed(2))} · Abonado ${fmtMonto('$' + d.abonado.toFixed(2))}</p><div class="w-40 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width: ${pct}%"></div></div></div><div class="flex items-center gap-3 tabular"><div class="text-right"><span class="text-[10px] text-zinc-500 block">Pendiente</span><span class="text-sm font-semibold ${resta === 0 ? 'text-emerald-500' : 'text-amber-500'}">${fmtMonto('$' + resta.toFixed(2))}</span></div>${resta > 0 ? `<button onclick="abonarDeudaPrompt('${d.id}')" class="bg-zinc-200 hover:bg-emerald-600 dark:bg-zinc-800 dark:hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-[11px] font-medium">Abonar</button>` : '<span class="text-[11px] text-emerald-500 font-medium">Saldada</span>'}<button onclick="borrarItem('Deudas', '${d.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
-      }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No hay cuentas pendientes.</p>';
-
-      const comprasLista = estado.compras || [];
-      const sumFaltaCompras = comprasLista.filter(c => !c.comprado).reduce((a, b) => a + Math.max(0, b.monto_usd - b.ahorrado_usd), 0);
-      document.getElementById('total-compras-pend').innerText = montosOcultos ? 'Falta: ****' : 'Falta: $' + sumFaltaCompras.toFixed(2);
-      document.getElementById('lista-compras').innerHTML = comprasLista.length ? comprasLista.map(c => {
-        const falta = Math.max(0, c.monto_usd - c.ahorrado_usd);
-        const pct = c.monto_usd > 0 ? Math.min(100, Math.round((c.ahorrado_usd / c.monto_usd) * 100)) : 0;
-        return `
-          <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3 ${c.comprado ? 'opacity-60' : ''}">
-            <div class="space-y-1.5 min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-semibold ${c.comprado ? 'line-through' : ''}">${c.item}</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-pink-500/10 text-pink-500 font-medium">${c.prioridad}</span>
-              </div>
-              <p class="text-[11px] text-zinc-500 tabular">Precio: <strong>${fmtMonto('$' + c.monto_usd.toFixed(2))}</strong> · Tengo apartado: <strong class="text-emerald-500">${fmtMonto('$' + c.ahorrado_usd.toFixed(2))}</strong> · Falta: <strong>${fmtMonto('$' + falta.toFixed(2))}</strong></p>
-              <div class="w-44 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-pink-500 h-full" style="width: ${pct}%"></div></div>
-            </div>
-            <div class="flex items-center gap-2 tabular shrink-0">
-              ${!c.comprado ? `<button onclick="abonarCompraPrompt('${c.id}')" class="bg-zinc-200 hover:bg-pink-600 dark:bg-zinc-800 dark:hover:bg-pink-600 hover:text-white px-2.5 py-1.5 rounded-lg text-[11px] font-medium">+ Anexar $</button>` : ''}
-              ${!c.comprado ? `<button onclick="marcarComprado('${c.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-medium">Comprar</button>` : '<span class="text-[11px] text-emerald-500 font-medium">Comprado</span>'}
-              <button onclick="borrarItem('Compras', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-          </div>
-        `;
-      }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">Aún no has anotado nada que quieras comprar.</p>';
-
-      const divUsers = document.getElementById('lista-usuarios');
-      if (divUsers && usuarioActual.rol === 'Admin' && estado.usuarios) {
-        divUsers.innerHTML = estado.usuarios.map(u => `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex items-center justify-between"><div class="flex items-center gap-3"><span class="p-2 rounded-xl bg-sky-500/10 text-sky-500"><i data-lucide="user-check" class="w-4 h-4"></i></span><div><p class="text-xs font-semibold">${u.nombre} <span class="text-zinc-400 font-normal">(@${u.usuario})</span></p><div class="flex items-center gap-2 mt-0.5"><span class="text-[10px] px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">${u.rol}</span><span class="text-[11px] text-zinc-500 tabular">Base: ${fmtMonto('$' + u.salario_base)}/mes</span></div></div></div>${u.usuario !== 'admin' ? `<button onclick="borrarUsuario('${u.usuario}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : '<span class="text-[11px] text-zinc-400">Principal</span>'}</div>`).join('');
-      }
-
-      if (vistaActual === 'dashboard') {
-        renderizarGraficos();
-      }
-      actualizarIconoOjo();
-    }
-
-    function submitPendiente(e) {
-      e.preventDefault();
-      const data = {
-        titulo: document.getElementById('pd-titulo').value,
-        categoria: document.getElementById('pd-categoria').value,
-        prioridad: document.getElementById('pd-prioridad').value,
-        fecha_limite: document.getElementById('pd-fecha').value,
-        notas: document.getElementById('pd-notas').value
-      };
-      setLoader(true, 'Guardando en Google Tasks...');
-      llamarBackend("agregarPendiente", { data, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          document.getElementById('pd-titulo').value = '';
-          document.getElementById('pd-notas').value = '';
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function alternarPendiente(id, listId) {
-      setLoader(true, 'Actualizando Google Tasks...');
-      llamarBackend("togglePendiente", { id, listId, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function borrarPendiente(id, listId) {
-      if (!confirm('¿Eliminar esta tarea de Google Tasks?')) return;
-      setLoader(true, 'Eliminando...');
-      llamarBackend("eliminarPendienteTask", { id, listId, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function submitCompra(e) {
-      e.preventDefault();
-      const data = {
-        item: document.getElementById('cp-item').value,
-        monto_usd: document.getElementById('cp-monto').value,
-        ahorrado_usd: document.getElementById('cp-ahorrado').value,
-        prioridad: document.getElementById('cp-prioridad').value
-      };
-      setLoader(true, 'Guardando compra...');
-      llamarBackend("agregarCompraDeseada", { data, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          document.getElementById('cp-item').value = '';
-          document.getElementById('cp-monto').value = '';
-          document.getElementById('cp-ahorrado').value = '0';
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function abonarCompraPrompt(id) {
-      const monto = prompt('¿Cuánto dinero quieres anexar para esta compra ($ USD)?');
-      if (!monto || isNaN(monto) || Number(monto) <= 0) return;
-      setLoader(true, 'Anexando dinero a la compra...');
-      llamarBackend("abonarCompraDeseada", { id, montoExtra: Number(monto), usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function marcarComprado(id) {
-      if (!confirm('¿Marcar esta compra como realizada y descontar el monto restante de "Tengo Hoy" en ' + quincenaActiva + '?')) return;
-      setLoader(true, 'Registrando compra...');
-      llamarBackend("comprarAhoraDeseo", { id, quincena: quincenaActiva, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function submitNuevoUsuario(e) {
-      e.preventDefault();
-      setLoader(true, 'Creando usuario...');
-      llamarBackend("crearUsuario", {
-        nuevoUsuario: document.getElementById('usr-login').value,
-        password: '301014',
-        nombre: document.getElementById('usr-nombre').value,
-        rol: document.getElementById('usr-rol').value,
-        salarioInicial: document.getElementById('usr-salario').value,
-        usuario: usuarioActual.usuario
-      }).then(data => {
-        setLoader(false);
-        if (data.ok) {
-          estado.usuarios = data.usuarios;
-          document.getElementById('usr-nombre').value = '';
-          document.getElementById('usr-login').value = '';
-          document.getElementById('usr-salario').value = '0';
-          renderizarTodo();
-        } else { alert(data.error); }
-      }).catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function borrarUsuario(usr) {
-      if (!confirm('¿Eliminar acceso de ' + usr + '?')) return;
-      setLoader(true, 'Eliminando...');
-      llamarBackend("eliminarUsuario", { usuarioBorrar: usr, usuario: usuarioActual.usuario })
-        .then(data => {
-          setLoader(false);
-          if (data.ok) { estado.usuarios = data.usuarios; renderizarTodo(); } else { alert(data.error); }
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function guardarParametros() {
-      cerrarModalConfig();
-      setLoader(true, 'Actualizando...');
-      llamarBackend("actualizarConfiguracion", {
-        salario: document.getElementById('input-salario').value,
-        tasaBinance: document.getElementById('input-tasa').value,
-        tasaBcv: document.getElementById('input-bcv').value,
-        tasaEuroBcv: document.getElementById('input-euro').value,
-        usuario: usuarioActual.usuario
-      }).then(data => { estado = data; renderizarTodo(); setLoader(false); })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function submitChatter(e) {
-      e.preventDefault();
-      const mod = document.getElementById('ch-modalidad').value;
-      const esBs = document.getElementById('ch-moneda').value !== 'USD';
-      const data = {
-        fecha: document.getElementById('ch-fecha').value,
-        quincena: document.getElementById('ch-quincena').value,
-        modalidad: mod,
-        detalle: document.getElementById('ch-detalle').value,
-        sumar_a_mano: mod === 'INGRESO_EXTRA' && document.getElementById('ch-sumar-mano').checked,
-        direccion: esBs ? 'BS_A_USD' : 'USD_DIRECT',
-        monto_base: !esBs ? document.getElementById('ch-venta').value : 0,
-        monto_bs: esBs ? document.getElementById('ch-bs').value : 0,
-        tasa: document.getElementById('ch-tasa').value
-      };
-      setLoader(true, 'Guardando...');
-      llamarBackend("agregarVentaChatter", { data, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          document.getElementById('ch-venta').value = '';
-          document.getElementById('ch-bs').value = '';
-          document.getElementById('ch-detalle').value = '';
-          document.getElementById('ch-preview').innerText = '$0.00';
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function submitGasto(e) {
-      e.preventDefault();
-      const m = document.getElementById('gs-moneda').value;
-      let direccion = 'USD_DIRECT';
-      let montoUsd = 0;
-      let montoBs = 0;
-      let tasa = 1;
-
-      if (m.startsWith('USD_TO_BS_')) {
-        direccion = 'USD_A_BS';
-        montoUsd = document.getElementById('gs-usd-in').value;
-        tasa = document.getElementById('gs-tasa-u2b').value;
-      } else if (m.startsWith('BS_TO_USD_')) {
-        direccion = 'BS_A_USD';
-        montoBs = document.getElementById('gs-bs-in').value;
-        tasa = document.getElementById('gs-tasa-b2u').value;
-      } else {
-        direccion = 'USD_DIRECT';
-        montoUsd = document.getElementById('gs-usd-direct').value;
-      }
-
-      const data = {
-        fecha: document.getElementById('gs-fecha').value,
-        quincena: document.getElementById('gs-quincena').value,
-        tipo: document.getElementById('gs-tipo').value,
-        categoria: document.getElementById('gs-categoria').value,
-        descripcion: document.getElementById('gs-desc').value,
-        estado_pago: document.getElementById('gs-estado-pago').value,
-        direccion: direccion,
-        modo_moneda: m,
-        monto_usd: montoUsd,
-        monto_bs: montoBs,
-        tasa: tasa
-      };
-
-      setLoader(true, 'Registrando...');
-      llamarBackend("agregarGasto", { data, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          document.getElementById('gs-desc').value = '';
-          document.getElementById('gs-usd-in').value = '';
-          document.getElementById('gs-bs-in').value = '';
-          document.getElementById('gs-usd-direct').value = '';
-          document.getElementById('gs-preview-bs').innerText = '0.00 Bs (VES)';
-          document.getElementById('gs-preview-usd').innerText = '$0.00';
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function submitDeuda(e) {
-      e.preventDefault();
-      const data = {
-        concepto: document.getElementById('db-concepto').value,
-        total: document.getElementById('db-total').value,
-        abonado: document.getElementById('db-abonado').value,
-        fecha_adquisicion: document.getElementById('db-fecha').value
-      };
-      setLoader(true, 'Guardando...');
-      llamarBackend("agregarDeuda", { data, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          document.getElementById('db-concepto').value = '';
-          document.getElementById('db-total').value = '';
-          document.getElementById('db-abonado').value = '0';
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function abonarDeudaPrompt(id) {
-      const monto = prompt('Monto a abonar en $ USD:');
-      if (!monto || isNaN(monto) || Number(monto) <= 0) return;
-      setLoader(true, 'Abonando...');
-      llamarBackend("abonarDeuda", { id, montoAbono: Number(monto), usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function borrarItem(tabla, id) {
-      if (!confirm('¿Eliminar este registro?')) return;
-      setLoader(true, 'Eliminando...');
-      llamarBackend("eliminarRegistro", { tipoTabla: tabla, id, usuario: usuarioActual.usuario })
-        .then(res => {
-          estado = typeof res === "string" ? JSON.parse(res) : res;
-          renderizarTodo();
-          setLoader(false);
-        })
-        .catch(err => { setLoader(false); alert(err.message); });
-    }
-
-    function pedirPlanIA() {
-      const box = document.getElementById('resultado-ia');
-      box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
-      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario })
-        .then(data => {
-          const parsed = typeof data === "string" ? JSON.parse(data) : data;
-          if (parsed.error) { box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${parsed.error}`; }
-          else { box.innerText = parsed.plan; }
-        })
-        .catch(err => {
-          box.innerHTML = `<span class="text-rose-500 font-medium">Error:</span> ${err.message}`;
-        });
-    }
-  </script>
-</body>
-</html>
+      if
