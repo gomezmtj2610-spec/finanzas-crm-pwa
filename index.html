@@ -934,7 +934,7 @@
 
       return fetch(BACKEND_EXEC_URL, {
         method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
         body: JSON.stringify({ accion, ...payload }),
         signal: controller.signal
       }).then(async res => {
@@ -1733,7 +1733,15 @@
     function cargarDatos() {
       setLoader(true, vistaActual === 'pendientes' ? 'Cargando Google Tasks...' : 'Cargando datos...');
       llamarBackend("obtenerDatosCompletos", { usuario: usuarioActual.usuario })
-        .then(data => { estado = typeof data === "string" ? JSON.parse(data) : data; renderizarTodo(); setLoader(false); })
+        .then(data => {
+          const parsed = typeof data === "string" ? JSON.parse(data) : data;
+          if (parsed && parsed.ok === false && parsed.error) {
+            throw new Error(parsed.error);
+          }
+          estado = parsed;
+          renderizarTodo();
+          setLoader(false);
+        })
         .catch(err => { setLoader(false); alert('Error de conexión: ' + err.message); });
     }
 
