@@ -44,7 +44,7 @@
         <p class="text-xs text-zinc-500">Ingresa tu usuario y contraseña de acceso</p>
       </div>
 
-      <form onsubmit="handleLogin(event)" class="space-y-4 text-xs">
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4 text-xs">
         <div>
           <label class="text-zinc-500 dark:text-zinc-400 font-medium block mb-1.5">Usuario</label>
           <div class="relative">
@@ -64,7 +64,7 @@
           </div>
         </div>
 
-        <p id="login-error" class="hidden text-rose-500 text-[11px] bg-rose-500/10 px-3 py-2 rounded-lg"></p>
+        <p id="login-error" class="hidden text-rose-500 text-[11px] bg-rose-500/10 px-3 py-2 rounded-lg break-words"></p>
 
         <button type="submit" id="btn-login" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
           <span>Entrar al Sistema</span>
@@ -827,7 +827,7 @@
         try {
           return JSON.parse(texto);
         } catch (e) {
-          throw new Error("Respuesta no JSON del backend");
+          throw new Error("El servidor no devolvió JSON válido. Revisa que en Apps Script la Web App esté publicada como 'Cualquier persona' y con la última versión.");
         }
       });
     }
@@ -975,12 +975,16 @@
     }
 
     function handleLogin(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
       const errBox = document.getElementById('login-error');
       const btn = document.getElementById('btn-login');
-      if (!u) { errBox.innerText = 'Escribe tu usuario.'; errBox.classList.remove('hidden'); return; }
+      if (!u) {
+        errBox.innerText = 'Escribe tu usuario.';
+        errBox.classList.remove('hidden');
+        return;
+      }
       errBox.classList.add('hidden');
       btn.disabled = true;
       btn.innerHTML = '<span>Verificando...</span>';
@@ -990,19 +994,20 @@
           btn.disabled = false;
           btn.innerHTML = '<span>Entrar al Sistema</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
           actualizarIconoOjo();
-          if (data.ok) {
+          if (data && data.ok) {
             usuarioActual = data.user;
             sessionStorage.setItem('finanzas_user', JSON.stringify(usuarioActual));
             mostrarApp();
           } else {
-            errBox.innerText = data.error;
+            errBox.innerText = (data && data.error) ? data.error : 'No se pudo iniciar sesión.';
             errBox.classList.remove('hidden');
           }
         })
         .catch(err => {
           btn.disabled = false;
-          btn.innerHTML = '<span>Entrar al Sistema</span>';
-          errBox.innerText = err.message;
+          btn.innerHTML = '<span>Entrar al Sistema</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+          actualizarIconoOjo();
+          errBox.innerText = err.message || 'Error de conexión con el servidor.';
           errBox.classList.remove('hidden');
         });
     }
@@ -1183,14 +1188,14 @@
     function cargarDatos() {
       setLoader(true, vistaActual === 'pendientes' ? 'Cargando Google Tasks...' : 'Cargando datos...');
       llamarBackend("obtenerDatosCompletos", { usuario: usuarioActual.usuario })
-        .then(data => { estado = data; renderizarTodo(); setLoader(false); })
+        .then(data => { estado = typeof data === "string" ? JSON.parse(data) : data; renderizarTodo(); setLoader(false); })
         .catch(err => { setLoader(false); alert('Error de conexión: ' + err.message); });
     }
 
     function actualizarDesdeBCV() {
       setLoader(true, 'Consultando BCV...');
       llamarBackend("sincronizarTasaBCV", { usuario: usuarioActual.usuario })
-        .then(data => { estado = data; renderizarTodo(); setLoader(false); })
+        .then(data => { estado = typeof data === "string" ? JSON.parse(data) : data; renderizarTodo(); setLoader(false); })
         .catch(err => { setLoader(false); alert(err.message); });
     }
 
@@ -1710,7 +1715,7 @@
         tasaBcv: document.getElementById('input-bcv').value,
         tasaEuroBcv: document.getElementById('input-euro').value,
         usuario: usuarioActual.usuario
-      }).then(data => { estado = data; renderizarTodo(); setLoader(false); })
+      }).then(data => { estado = typeof data === "string" ? JSON.parse(data) : data; renderizarTodo(); setLoader(false); })
         .catch(err => { setLoader(false); alert(err.message); });
     }
 
