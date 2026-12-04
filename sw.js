@@ -1,10 +1,8 @@
-const CACHE_NAME = "finanzas-crm-v1";
+const CACHE_NAME = "finanzas-crm-v3";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.json"
 ];
 
 self.addEventListener("install", event => {
