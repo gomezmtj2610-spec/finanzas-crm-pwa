@@ -316,7 +316,7 @@
                 <span id="liquidez-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                 <p id="liquidez-texto" class="text-zinc-600 dark:text-zinc-300 tabular truncate">Holgura tras gastos por pagar de <span class="q-label">Q1</span>: $0.00</p>
               </div>
-              <span id="fijos-vs-balance-aviso" class="text-[11px] text-indigo-500 dark:text-indigo-400 tabular truncate">Fijos (Q1+Q2): $0.00 · No restados del Balance</span>
+              <span id="fijos-vs-balance-aviso" class="text-[11px] text-indigo-500 dark:text-indigo-400 tabular truncate">Fijos: $0.00 · No restados del Balance</span>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" onclick="descargarRespaldoJSON()" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
@@ -542,7 +542,7 @@
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-base font-semibold">Control de Gastos (<span class="q-label">Q1</span>)</h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Fijos o variables con conversión automática.</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Fijos o variables con conversión automática y edición de fijos.</p>
             </div>
             <div class="flex items-center gap-4 tabular">
               <div>
@@ -909,6 +909,31 @@
         <span>CRM Tasks</span>
       </button>
     </nav>
+  </div>
+
+  <!-- MODAL EDITAR GASTO FIJO -->
+  <div id="modal-editar-gasto" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Editar Gasto Fijo</h3>
+        <button type="button" onclick="cerrarModalEditarGasto()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarEdicionGasto(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="edit-gs-id">
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Descripción</label>
+          <input type="text" id="edit-gs-desc" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Precio / Monto ($ USD)</label>
+          <input type="number" id="edit-gs-monto" step="0.01" min="0" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cerrarModalEditarGasto()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- MODAL EDITAR DEUDA -->
@@ -1411,6 +1436,43 @@
     let chartResumen = null;
     let chartCategorias = null;
     let montosOcultos = localStorage.getItem('ocultar_montos_finanzas') === 'true';
+
+    function abrirModalEditarGasto(id) {
+      const g = (estado.gastos || []).find(item => String(item.id) === String(id));
+      if (!g) return;
+      document.getElementById('edit-gs-id').value = g.id;
+      document.getElementById('edit-gs-desc').value = g.descripcion || '';
+      document.getElementById('edit-gs-monto').value = Number(g.monto_usd) || 0;
+
+      const modal = document.getElementById('modal-editar-gasto');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalEditarGasto() {
+      const modal = document.getElementById('modal-editar-gasto');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function guardarEdicionGasto(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('edit-gs-id').value,
+        descripcion: document.getElementById('edit-gs-desc').value.trim(),
+        monto_usd: Math.max(0, Number(document.getElementById('edit-gs-monto').value) || 0)
+      };
+      cerrarModalEditarGasto();
+      setLoader(true, 'Guardando gasto fijo...');
+      llamarBackend("editarGasto", { data: payload, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
 
     function abrirModalEditarSuscripcion(id) {
       const s = (estado.suscripciones || []).find(item => String(item.id) === String(id));
@@ -2642,27 +2704,34 @@
             ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
             : '';
           const autoBadge = g.ref_tasa ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
+          const btnEditarFijo = g.tipo === 'Gasto Fijo'
+            ? `<button type="button" onclick="abrirModalEditarGasto('${g.id}')" title="Editar gasto fijo" class="p-1.5 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-zinc-600 dark:text-zinc-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>`
+            : '';
           return `
             <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <span class="text-sm font-semibold block truncate">${g.descripcion}</span>
-                <p class="text-xs text-zinc-500 mt-0.5 truncate">${g.categoria} · ${g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar'}</p>
+                <p class="text-xs text-zinc-500 mt-0.5 truncate">${g.categoria} · ${g.tipo === 'Gasto Fijo' ? 'Gasto Fijo' : (g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar')}</p>
                 ${bsTxt ? `<p class="text-xs text-zinc-400 mt-0.5">${bsTxt}${autoBadge}</p>` : ''}
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-sm font-bold text-rose-500 mr-1">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</span>
+                ${btnEditarFijo}
                 <button onclick="borrarItem('Gastos', '${g.id}')" class="p-1.5 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
             </div>
           `;
         }).join('') + '</div>';
       } else {
-        gastosCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Categoría</th><th class="pb-2.5 font-medium">Descripción</th><th class="pb-2.5 font-medium">En Bs (VES)</th><th class="pb-2.5 font-medium text-rose-500">Monto $</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${gFilt.map(g => {
+        gastosCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Categoría</th><th class="pb-2.5 font-medium">Descripción</th><th class="pb-2.5 font-medium">En Bs (VES)</th><th class="pb-2.5 font-medium text-rose-500">Monto $</th><th class="pb-2.5 text-right">Acciones</th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${gFilt.map(g => {
           const bsTxt = g.monto_bs > 0
             ? (montosOcultos ? '****' : g.monto_bs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Bs')
             : '—';
           const autoBadge = g.ref_tasa ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-500">Auto</span>' : '';
-          return `<tr><td class="py-2.5"><span class="font-medium block">${g.categoria}</span><span class="text-[11px] ${g.tipo === 'Gasto Fijo' ? 'text-indigo-500' : 'text-zinc-500'}">${g.tipo === 'Gasto Fijo' ? 'Fijo (Q1+Q2)' : (g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar')}</span></td><td class="py-2.5">${g.descripcion}</td><td class="py-2.5 text-zinc-500">${bsTxt}${autoBadge}</td><td class="py-2.5 font-medium text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Gastos', '${g.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`;
+          const btnEditarFijo = g.tipo === 'Gasto Fijo'
+            ? `<button type="button" onclick="abrirModalEditarGasto('${g.id}')" title="Editar gasto fijo" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-200 dark:bg-zinc-800 hover:bg-indigo-600 hover:text-white text-zinc-700 dark:text-zinc-300 font-medium mr-1"><i data-lucide="pencil" class="w-3 h-3"></i><span>Editar</span></button>`
+            : '';
+          return `<tr><td class="py-2.5"><span class="font-medium block">${g.categoria}</span><span class="text-[11px] ${g.tipo === 'Gasto Fijo' ? 'text-indigo-500' : 'text-zinc-500'}">${g.tipo === 'Gasto Fijo' ? 'Gasto Fijo' : (g.estado_pago === 'PAGADO_HOY' ? 'Pagado hoy' : 'Por pagar')}</span></td><td class="py-2.5">${g.descripcion}</td><td class="py-2.5 text-zinc-500">${bsTxt}${autoBadge}</td><td class="py-2.5 font-medium text-rose-500">${montosOcultos ? '****' : '-$' + g.monto_usd.toFixed(2)}</td><td class="py-2.5 text-right whitespace-nowrap">${btnEditarFijo}<button onclick="borrarItem('Gastos', '${g.id}')" class="text-zinc-400 hover:text-rose-500 align-middle"><i data-lucide="trash-2" class="w-4 h-4 inline"></i></button></td></tr>`;
         }).join('')}</tbody></table></div>`;
       }
 
