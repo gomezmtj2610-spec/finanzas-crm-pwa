@@ -166,6 +166,11 @@
             <span class="nav-label truncate">Quiero Comprar</span>
           </button>
 
+          <button type="button" onclick="navegar('suscripciones', 'Suscripciones')" title="Suscripciones" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium transition">
+            <span class="nav-icon-wrap flex items-center justify-center shrink-0"><i data-lucide="repeat" class="nav-icon w-4 h-4 text-cyan-500"></i></span>
+            <span class="nav-label truncate">Suscripciones</span>
+          </button>
+
           <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" title="Planificador de Pagos IA" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 font-semibold transition">
             <span class="nav-icon-wrap flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="nav-icon w-4 h-4 text-emerald-500"></i></span>
             <span class="nav-label truncate">Planificador IA</span>
@@ -255,6 +260,9 @@
       </header>
 
       <main id="main-content" class="max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 flex-1">
+        <!-- NOTIFICACIONES DE SUSCRIPCIONES (5 DÍAS Y 3 DÍAS) -->
+        <div id="notificaciones-suscripciones" class="space-y-2.5"></div>
+
         <!-- RESUMEN PRINCIPAL: SOLO VISIBLE EN PANEL FINANCIERO -->
         <section id="finanzas-kpi-cards" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -678,6 +686,53 @@
           </div>
         </section>
 
+        <!-- VISTA 5B: SUSCRIPCIONES -->
+        <section id="sec-suscripciones" class="tab-sec hidden space-y-4 sm:space-y-5">
+          <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-semibold">Suscripciones</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Agrega tus suscripciones y fecha de corte; recibirás aviso a los 5 y 3 días.</p>
+            </div>
+            <div class="flex items-center gap-4 tabular">
+              <div>
+                <span class="text-xs text-zinc-500 block">Total Activas</span>
+                <strong id="su-total-activas" class="text-base font-bold text-cyan-500">$0.00</strong>
+              </div>
+              <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" class="text-xs px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">
+                Panel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl h-fit">
+              <h3 class="text-sm font-semibold mb-1">Nueva Suscripción</h3>
+              <p class="text-xs text-zinc-500 mb-3.5">Indica el nombre, el monto y la fecha de corte.</p>
+              <form onsubmit="submitSuscripcion(event)" class="space-y-3 text-sm">
+                <div>
+                  <label class="text-zinc-500 text-xs block mb-1">Nombre de la suscripción</label>
+                  <input type="text" id="su-nombre" placeholder="Nombre de la suscripción" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none focus:border-cyan-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-zinc-500 text-xs block mb-1">Monto ($ USD)</label>
+                    <input type="number" id="su-monto" step="0.01" placeholder="0.00" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+                  </div>
+                  <div>
+                    <label class="text-zinc-500 text-xs block mb-1">Fecha de corte</label>
+                    <input type="date" id="su-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+                  </div>
+                </div>
+                <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold py-3 rounded-xl transition">Guardar Suscripción</button>
+              </form>
+            </div>
+            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
+              <h3 class="text-sm font-semibold mb-3.5">Mis Suscripciones</h3>
+              <div id="lista-suscripciones" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- VISTA 6: PLANIFICADOR IA -->
         <section id="sec-ia" class="tab-sec hidden bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
@@ -703,6 +758,7 @@
         <!-- VISTA 7: CRM GOOGLE TASKS -->
         <section id="sec-pendientes" class="tab-sec hidden space-y-4 sm:space-y-5">
           <div id="tasks-error-banner" class="hidden bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs px-4 py-3 rounded-xl"></div>
+
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
             <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl h-fit">
               <div class="flex items-center gap-2.5 mb-1">
@@ -845,6 +901,37 @@
     </div>
   </div>
 
+  <!-- MODAL EDITAR SUSCRIPCIÓN -->
+  <div id="modal-editar-suscripcion" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Editar Suscripción</h3>
+        <button type="button" onclick="cerrarModalEditarSuscripcion()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarEdicionSuscripcion(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="edit-su-id">
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Nombre de la suscripción</label>
+          <input type="text" id="edit-su-nombre" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none focus:border-cyan-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Monto ($ USD)</label>
+            <input type="number" id="edit-su-monto" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+          </div>
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Fecha de corte</label>
+            <input type="date" id="edit-su-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cerrarModalEditarSuscripcion()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-cyan-600 hover:bg-cyan-500 text-white">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- HOJA DE OPCIONES EXTRA EN MÓVIL -->
   <div id="mobile-sheet" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-end justify-center z-50">
     <div class="bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 w-full rounded-t-3xl p-4 space-y-2.5 text-sm">
@@ -852,6 +939,10 @@
         <span class="font-semibold text-base">Opciones (<span id="mob-sheet-user">@user</span>)</span>
         <button type="button" onclick="cerrarMenuMovil()" class="p-1 text-zinc-400"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+      <button type="button" onclick="cerrarMenuMovil(); navegar('suscripciones', 'Suscripciones');" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
+        <i data-lucide="repeat" class="w-5 h-5 text-cyan-500"></i>
+        <span>Suscripciones</span>
+      </button>
       <button type="button" onclick="cerrarMenuMovil(); navegar('compras', 'Lo que Quiero Comprar');" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
         <i data-lucide="shopping-cart" class="w-5 h-5 text-pink-500"></i>
         <span>Lo que Quiero Comprar</span>
@@ -1019,13 +1110,111 @@
       return "";
     }
 
+    function calcularDiasHastaCorte(fechaCorteStr) {
+      const iso = extraerFechaInputISO(fechaCorteStr);
+      if (!iso) return null;
+      const partes = iso.split('-');
+      const diaCorte = Number(partes[2]);
+      if (!diaCorte || diaCorte < 1 || diaCorte > 31) return null;
+
+      const ahora = new Date();
+      const hoyMedianoche = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+      const diasEnMes = (anio, mesIdx) => new Date(anio, mesIdx + 1, 0).getDate();
+
+      let anio = hoyMedianoche.getFullYear();
+      let mesIdx = hoyMedianoche.getMonth();
+      let diaAjustado = Math.min(diaCorte, diasEnMes(anio, mesIdx));
+      let proximoCorte = new Date(anio, mesIdx, diaAjustado);
+
+      if (proximoCorte < hoyMedianoche) {
+        mesIdx += 1;
+        if (mesIdx > 11) {
+          mesIdx = 0;
+          anio += 1;
+        }
+        diaAjustado = Math.min(diaCorte, diasEnMes(anio, mesIdx));
+        proximoCorte = new Date(anio, mesIdx, diaAjustado);
+      }
+
+      const diffMs = proximoCorte.getTime() - hoyMedianoche.getTime();
+      const dias = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      return { dias, proximoCorte };
+    }
+
+    function renderizarNotificacionesSuscripciones() {
+      const cont = document.getElementById('notificaciones-suscripciones');
+      if (!cont) return;
+
+      const activas = (estado.suscripciones || []).filter(s => s.activa !== false);
+      const avisos5 = [];
+      const avisos3 = [];
+
+      activas.forEach(s => {
+        const info = calcularDiasHastaCorte(s.fecha_corte);
+        if (!info) return;
+        if (info.dias === 5) {
+          avisos5.push({ ...s, proximoCorte: info.proximoCorte });
+        } else if (info.dias === 3) {
+          avisos3.push({ ...s, proximoCorte: info.proximoCorte });
+        }
+      });
+
+      if (!avisos5.length && !avisos3.length) {
+        cont.innerHTML = '';
+        return;
+      }
+
+      const tarjetas = [];
+
+      if (avisos5.length) {
+        tarjetas.push(`
+          <div class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+                <i data-lucide="bell-ring" class="w-4 h-4 shrink-0"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Notificación · 5 días (Próximo a vencer)</span>
+              </div>
+              <button type="button" onclick="navegar('suscripciones', 'Suscripciones')" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">Ver suscripciones</button>
+            </div>
+            ${avisos5.map(s => `
+              <p class="text-sm text-zinc-800 dark:text-zinc-200">
+                Próximo a vencer en 5 días: <strong>${s.nombre}</strong> (${fmtMonto('$' + (Number(s.monto_usd) || 0).toFixed(2))}) · Corte: <strong>${formatearFechaVisible(s.fecha_corte)}</strong>.
+              </p>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      if (avisos3.length) {
+        tarjetas.push(`
+          <div class="bg-cyan-500/10 border border-cyan-500/35 rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-cyan-600 dark:text-cyan-400">
+                <i data-lucide="piggy-bank" class="w-4 h-4 shrink-0"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Notificación · 3 días (Recuerda apartar)</span>
+              </div>
+              <button type="button" onclick="navegar('suscripciones', 'Suscripciones')" class="text-xs font-medium text-cyan-600 dark:text-cyan-400 hover:underline">Ver suscripciones</button>
+            </div>
+            ${avisos3.map(s => `
+              <p class="text-sm text-zinc-800 dark:text-zinc-200">
+                Recuerda apartar <strong>${fmtMonto('$' + (Number(s.monto_usd) || 0).toFixed(2))}</strong> para el pago de <strong>${s.nombre}</strong> (vence en 3 días, corte ${formatearFechaVisible(s.fecha_corte)}).
+              </p>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      cont.innerHTML = tarjetas.join('');
+      lucide.createIcons();
+    }
+
     let usuarioActual = null;
     let sidebarContraido = false;
     let esMovil = false;
     let vistaActual = 'dashboard';
     let estado = {
       config: { salario_mensual: 0, saldo_q1: 0, saldo_q2: 0, tasa_binance: 1080, tasa_bcv: 919.82, tasa_euro_bcv: 995.40 },
-      chatter: [], gastos: [], deudas: [], compras: [], pendientes: [], tasks_error: '', usuarios: [],
+      chatter: [], gastos: [], deudas: [], compras: [], suscripciones: [], pendientes: [], tasks_error: '', usuarios: [],
       plan_q1: [], plan_q2: []
     };
     let quincenaActiva = 'Q1';
@@ -1034,6 +1223,87 @@
     let chartResumen = null;
     let chartCategorias = null;
     let montosOcultos = localStorage.getItem('ocultar_montos_finanzas') === 'true';
+
+    function abrirModalEditarSuscripcion(id) {
+      const s = (estado.suscripciones || []).find(item => String(item.id) === String(id));
+      if (!s) return;
+      document.getElementById('edit-su-id').value = s.id;
+      document.getElementById('edit-su-nombre').value = s.nombre || '';
+      document.getElementById('edit-su-monto').value = Number(s.monto_usd) || 0;
+      document.getElementById('edit-su-fecha').value = extraerFechaInputISO(s.fecha_corte);
+
+      const modal = document.getElementById('modal-editar-suscripcion');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalEditarSuscripcion() {
+      const modal = document.getElementById('modal-editar-suscripcion');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function guardarEdicionSuscripcion(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('edit-su-id').value,
+        nombre: document.getElementById('edit-su-nombre').value.trim(),
+        monto_usd: Number(document.getElementById('edit-su-monto').value) || 0,
+        fecha_corte: document.getElementById('edit-su-fecha').value
+      };
+      cerrarModalEditarSuscripcion();
+      setLoader(true, 'Guardando suscripción...');
+      llamarBackend("editarSuscripcion", { data: payload, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function submitSuscripcion(e) {
+      e.preventDefault();
+      const fechaCorte = document.getElementById('su-fecha').value || new Date().toISOString().split('T')[0];
+      const data = {
+        nombre: document.getElementById('su-nombre').value.trim(),
+        monto_usd: Number(document.getElementById('su-monto').value) || 0,
+        fecha_corte: fechaCorte
+      };
+      setLoader(true, 'Guardando suscripción...');
+      llamarBackend("agregarSuscripcion", { data, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          document.getElementById('su-nombre').value = '';
+          document.getElementById('su-monto').value = '';
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function alternarSuscripcion(id) {
+      setLoader(true, 'Actualizando suscripción...');
+      llamarBackend("toggleSuscripcion", { id, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function renovarSuscripcion(id) {
+      setLoader(true, 'Avanzando corte al próximo mes...');
+      llamarBackend("renovarSuscripcion", { id, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
 
     function abrirModalEditarDeuda(id) {
       const d = (estado.deudas || []).find(item => String(item.id) === String(id));
@@ -1596,6 +1866,7 @@
       document.getElementById('ch-fecha').value = hoy;
       document.getElementById('gs-fecha').value = hoy;
       document.getElementById('db-fecha').value = hoy;
+      document.getElementById('su-fecha').value = hoy;
       document.getElementById('pd-fecha').value = hoy;
       detectarDispositivo();
       actualizarIconoOjo();
@@ -2016,6 +2287,8 @@
       const tEur = estado.config.tasa_euro_bcv;
       const m = calcularMetricasQuincena();
 
+      renderizarNotificacionesSuscripciones();
+
       document.getElementById('input-salario').value = m.sal;
       document.getElementById('input-tasa').value = tBin;
       document.getElementById('input-bcv').value = tBcv;
@@ -2230,6 +2503,41 @@
           </div>
         `;
       }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">Aún no has anotado nada que quieras comprar.</p>';
+
+      const subsLista = estado.suscripciones || [];
+      const totalSubsActivas = subsLista.filter(s => s.activa !== false).reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
+      const suTotalEl = document.getElementById('su-total-activas');
+      if (suTotalEl) suTotalEl.innerText = fmtMonto('$' + totalSubsActivas.toFixed(2));
+
+      const suCont = document.getElementById('lista-suscripciones');
+      if (suCont) {
+        suCont.innerHTML = subsLista.length ? subsLista.map(s => {
+          const info = calcularDiasHastaCorte(s.fecha_corte);
+          const diasTxt = info ? (info.dias === 0 ? 'Vence hoy' : (info.dias === 1 ? 'Falta 1 día' : `Faltan ${info.dias} días`)) : 'Sin fecha';
+          const badgeCls = info && (info.dias === 5 || info.dias === 3) && s.activa !== false
+            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+            : 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400';
+
+          return `
+            <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3 ${s.activa === false ? 'opacity-55' : ''}">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold truncate">${s.nombre}</span>
+                  <span class="text-xs px-2 py-0.5 rounded font-medium tabular ${badgeCls}">${diasTxt}</span>
+                  <span class="text-xs px-2 py-0.5 rounded ${s.activa !== false ? 'bg-emerald-500/10 text-emerald-500' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}">${s.activa !== false ? 'Activa' : 'Pausada'}</span>
+                </div>
+                <p class="text-xs text-zinc-500 tabular">Corte: <strong>${formatearFechaVisible(s.fecha_corte)}</strong> · Monto: <strong class="text-cyan-500">${fmtMonto('$' + (Number(s.monto_usd) || 0).toFixed(2))}</strong></p>
+              </div>
+              <div class="flex items-center gap-2 tabular shrink-0 flex-wrap">
+                <button type="button" onclick="renovarSuscripcion('${s.id}')" title="Avanzar corte al mes siguiente" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Pagada / +1 mes</button>
+                <button type="button" onclick="alternarSuscripcion('${s.id}')" class="bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 px-2.5 py-1.5 rounded-lg text-xs font-medium">${s.activa !== false ? 'Pausar' : 'Activar'}</button>
+                <button type="button" onclick="abrirModalEditarSuscripcion('${s.id}')" title="Editar suscripción" class="bg-zinc-200 hover:bg-cyan-600 dark:bg-zinc-800 dark:hover:bg-cyan-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Editar</span></button>
+                <button type="button" onclick="borrarItem('Suscripciones', '${s.id}')" class="text-zinc-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">Aún no has agregado suscripciones.</p>';
+      }
 
       const divUsers = document.getElementById('lista-usuarios');
       if (divUsers && usuarioActual.rol === 'Admin' && estado.usuarios) {
