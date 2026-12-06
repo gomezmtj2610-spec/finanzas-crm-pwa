@@ -583,7 +583,7 @@
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-base font-semibold">Deudas y Cuentas por Pagar</h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Abonos y cuentas ordenadas por antigüedad.</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Abonos, edición de fechas/montos y cuentas ordenadas por antigüedad.</p>
             </div>
             <div class="flex items-center gap-4 tabular">
               <div>
@@ -810,6 +810,41 @@
     </nav>
   </div>
 
+  <!-- MODAL EDITAR DEUDA -->
+  <div id="modal-editar-deuda" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Editar Deuda</h3>
+        <button type="button" onclick="cerrarModalEditarDeuda()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarEdicionDeuda(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="edit-db-id">
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Concepto o Acreedor</label>
+          <input type="text" id="edit-db-concepto" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none focus:border-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Total ($)</label>
+            <input type="number" id="edit-db-total" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+          </div>
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Abonado ($)</label>
+            <input type="number" id="edit-db-abonado" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+          </div>
+        </div>
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Fecha de adquisición</label>
+          <input type="date" id="edit-db-fecha" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cerrarModalEditarDeuda()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- HOJA DE OPCIONES EXTRA EN MÓVIL -->
   <div id="mobile-sheet" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-end justify-center z-50">
     <div class="bg-white dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 w-full rounded-t-3xl p-4 space-y-2.5 text-sm">
@@ -954,6 +989,36 @@
       });
     }
 
+    function formatearFechaVisible(valor) {
+      if (!valor) return "Sin fecha";
+      const str = String(valor).trim();
+      const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return str;
+    }
+
+    function extraerFechaInputISO(valor) {
+      if (!valor) return "";
+      const str = String(valor).trim();
+      const iso = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (iso) return iso[1];
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return "";
+    }
+
     let usuarioActual = null;
     let sidebarContraido = false;
     let esMovil = false;
@@ -969,6 +1034,47 @@
     let chartResumen = null;
     let chartCategorias = null;
     let montosOcultos = localStorage.getItem('ocultar_montos_finanzas') === 'true';
+
+    function abrirModalEditarDeuda(id) {
+      const d = (estado.deudas || []).find(item => String(item.id) === String(id));
+      if (!d) return;
+      document.getElementById('edit-db-id').value = d.id;
+      document.getElementById('edit-db-concepto').value = d.concepto || '';
+      document.getElementById('edit-db-total').value = Number(d.total) || 0;
+      document.getElementById('edit-db-abonado').value = Number(d.abonado) || 0;
+      document.getElementById('edit-db-fecha').value = extraerFechaInputISO(d.fecha_adquisicion);
+
+      const modal = document.getElementById('modal-editar-deuda');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalEditarDeuda() {
+      const modal = document.getElementById('modal-editar-deuda');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function guardarEdicionDeuda(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('edit-db-id').value,
+        concepto: document.getElementById('edit-db-concepto').value.trim(),
+        total: Number(document.getElementById('edit-db-total').value) || 0,
+        abonado: Number(document.getElementById('edit-db-abonado').value) || 0,
+        fecha_adquisicion: document.getElementById('edit-db-fecha').value
+      };
+      cerrarModalEditarDeuda();
+      setLoader(true, 'Guardando cambios de deuda...');
+      llamarBackend("editarDeuda", { data: payload, usuario: usuarioActual.usuario })
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
 
     function descargarRespaldoJSON() {
       const m = calcularMetricasQuincena();
@@ -1976,7 +2082,11 @@
       const dbTotalEl = document.getElementById('db-total-pendiente');
       if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
 
-      const deudasOrd = [...estado.deudas].sort((a, b) => a.fecha_adquisicion.localeCompare(b.fecha_adquisicion));
+      const deudasOrd = [...estado.deudas].sort((a, b) => {
+        const fa = extraerFechaInputISO(a.fecha_adquisicion) || '9999-12-31';
+        const fb = extraerFechaInputISO(b.fecha_adquisicion) || '9999-12-31';
+        return fa.localeCompare(fb);
+      });
       const deudasPend = deudasOrd.filter(d => (d.total - d.abonado) > 0);
 
       document.getElementById('dash-gastos-preview').innerHTML = m.gastosQ.length ? m.gastosQ.slice(-4).reverse().map(g => `
@@ -1996,7 +2106,7 @@
         <div class="py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="font-medium block truncate">#${idx + 1} ${d.concepto}</span>
-            <span class="text-zinc-500 block text-xs truncate">Adquirida: ${String(d.fecha_adquisicion).split('T')[0]}</span>
+            <span class="text-zinc-500 block text-xs truncate">Adquirida: ${formatearFechaVisible(d.fecha_adquisicion)}</span>
           </div>
           <span class="text-amber-500 font-semibold tabular shrink-0">${fmtMonto('$' + (d.total - d.abonado).toFixed(2))}</span>
         </div>
@@ -2026,7 +2136,7 @@
                 <span class="text-xs px-2 py-0.5 rounded bg-violet-500/10 text-violet-500 font-medium">${p.categoria}</span>
                 <span class="text-xs px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">${p.prioridad}</span>
               </div>
-              <p class="text-xs text-zinc-500 mt-0.5">Fecha: ${p.fecha_limite}${p.notas ? ' · ' + p.notas : ''}</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Fecha: ${formatearFechaVisible(p.fecha_limite)}${p.notas ? ' · ' + p.notas : ''}</p>
             </div>
           </div>
           <button onclick="borrarPendiente('${p.id}', '${p.listId || '@default'}')" class="text-zinc-400 hover:text-rose-500 shrink-0 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -2041,7 +2151,7 @@
           <div class="p-3.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm font-semibold truncate">${c.detalle}</p>
-              <p class="text-xs text-zinc-500 mt-0.5">${c.fecha} · Base ${fmtMonto('$' + c.monto_base.toFixed(2))}</p>
+              <p class="text-xs text-zinc-500 mt-0.5">${formatearFechaVisible(c.fecha)} · Base ${fmtMonto('$' + c.monto_base.toFixed(2))}</p>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <span class="text-sm font-bold text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</span>
@@ -2050,7 +2160,7 @@
           </div>
         `).join('') + '</div>';
       } else {
-        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${m.ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${c.fecha}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+        chatCont.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-zinc-500 border-b border-zinc-200 dark:border-zinc-800"><tr><th class="pb-2.5 font-medium">Fecha</th><th class="pb-2.5 font-medium">Concepto</th><th class="pb-2.5 font-medium">Base</th><th class="pb-2.5 font-medium text-emerald-600 dark:text-emerald-400">Ganancia</th><th class="pb-2.5"></th></tr></thead><tbody class="divide-y divide-zinc-200 dark:divide-zinc-800/60 tabular">${m.ventasQ.map(c => `<tr><td class="py-2.5 text-zinc-500">${formatearFechaVisible(c.fecha)}</td><td class="py-2.5 font-medium">${c.detalle}</td><td class="py-2.5 text-zinc-500">${fmtMonto('$' + c.monto_base.toFixed(2))}</td><td class="py-2.5 font-medium text-emerald-500">${montosOcultos ? '****' : '+$' + c.comision.toFixed(2)}</td><td class="py-2.5 text-right"><button onclick="borrarItem('Chatter', '${c.id}')" class="text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`).join('')}</tbody></table></div>`;
       }
 
       const gFilt = filtroGastoActual === 'TODOS' ? m.gastosQ : m.gastosQ.filter(g => g.tipo === filtroGastoActual);
@@ -2090,8 +2200,9 @@
       const dMost = filtroDeudaActual === 'ACTIVAS' ? deudasPend : deudasOrd;
       document.getElementById('lista-deudas').innerHTML = dMost.length ? dMost.map((d, idx) => {
         const resta = Math.max(0, d.total - d.abonado);
-        const pct = Math.min(100, Math.round((d.abonado / d.total) * 100));
-        return `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3"><div class="space-y-1 min-w-0 flex-1"><div class="flex items-center gap-2"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">#${idx + 1}</span><span class="text-sm font-semibold truncate">${d.concepto}</span></div><p class="text-xs text-zinc-500 tabular truncate">Adquirida: <strong>${String(d.fecha_adquisicion).split('T')[0]}</strong> · Total ${fmtMonto('$' + d.total.toFixed(2))} · Abonado ${fmtMonto('$' + d.abonado.toFixed(2))}</p><div class="w-36 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width: ${pct}%"></div></div></div><div class="flex items-center gap-2.5 tabular"><div class="text-right"><span class="text-xs text-zinc-500 block">Pendiente</span><span class="text-sm font-bold ${resta === 0 ? 'text-emerald-500' : 'text-amber-500'}">${fmtMonto('$' + resta.toFixed(2))}</span></div>${resta > 0 ? `<button onclick="abonarDeudaPrompt('${d.id}')" class="bg-zinc-200 hover:bg-emerald-600 dark:bg-zinc-800 dark:hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg text-xs font-medium">Abonar</button>` : '<span class="text-xs text-emerald-500 font-medium">Saldada</span>'}<button onclick="borrarItem('Deudas', '${d.id}')" class="text-zinc-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
+        const pct = d.total > 0 ? Math.min(100, Math.round((d.abonado / d.total) * 100)) : 0;
+        const fechaLegible = formatearFechaVisible(d.fecha_adquisicion);
+        return `<div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/90 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3"><div class="space-y-1 min-w-0 flex-1"><div class="flex items-center gap-2"><span class="text-xs font-semibold px-2 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800">#${idx + 1}</span><span class="text-sm font-semibold truncate">${d.concepto}</span></div><p class="text-xs text-zinc-500 tabular truncate">Adquirida: <strong>${fechaLegible}</strong> · Total ${fmtMonto('$' + d.total.toFixed(2))} · Abonado ${fmtMonto('$' + d.abonado.toFixed(2))}</p><div class="w-36 bg-zinc-200 dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden"><div class="bg-emerald-500 h-full" style="width: ${pct}%"></div></div></div><div class="flex items-center gap-2 tabular"><div class="text-right mr-1"><span class="text-xs text-zinc-500 block">Pendiente</span><span class="text-sm font-bold ${resta === 0 ? 'text-emerald-500' : 'text-amber-500'}">${fmtMonto('$' + resta.toFixed(2))}</span></div><button type="button" onclick="abrirModalEditarDeuda('${d.id}')" title="Editar deuda o fecha" class="bg-zinc-200 hover:bg-sky-600 dark:bg-zinc-800 dark:hover:bg-sky-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Editar</span></button>${resta > 0 ? `<button type="button" onclick="abonarDeudaPrompt('${d.id}')" class="bg-zinc-200 hover:bg-emerald-600 dark:bg-zinc-800 dark:hover:bg-emerald-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Abonar</button>` : '<span class="text-xs text-emerald-500 font-medium">Saldada</span>'}<button type="button" onclick="borrarItem('Deudas', '${d.id}')" class="text-zinc-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`;
       }).join('') : '<p class="text-center text-zinc-500 py-6 text-xs">No hay cuentas pendientes.</p>';
 
       const comprasLista = estado.compras || [];
@@ -2373,11 +2484,12 @@
 
     function submitDeuda(e) {
       e.preventDefault();
+      const fechaElegida = document.getElementById('db-fecha').value || new Date().toISOString().split('T')[0];
       const data = {
         concepto: document.getElementById('db-concepto').value,
         total: document.getElementById('db-total').value,
         abonado: document.getElementById('db-abonado').value,
-        fecha_adquisicion: document.getElementById('db-fecha').value
+        fecha_adquisicion: fechaElegida
       };
       setLoader(true, 'Guardando...');
       llamarBackend("agregarDeuda", { data, usuario: usuarioActual.usuario })
