@@ -352,6 +352,51 @@
             </button>
           </div>
 
+          <!-- META QUINCENAL Y MENSUAL DE INGRESOS (CUÁNTO DEBERÍA GANAR) -->
+          <div id="dash-meta-ingresos-card" class="bg-white dark:bg-zinc-900/50 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="p-2 rounded-xl bg-sky-500/15 text-sky-500"><i data-lucide="target" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Meta de Ingresos · Estimado IA Editable</h3>
+                  <p class="text-xs text-zinc-500">Calcula cuánto deberías ganar según gastos fijos, ingreso actual, deudas, mercado e imprevistos</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="meta-estado-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 tabular">Calculando...</span>
+                <button type="button" onclick="pedirAnalisisMetaIA()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>Análisis IA</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3">
+                <label for="meta-mercado-q" class="text-xs text-zinc-500 block mb-1">Mercado por quincena ($ USD)</label>
+                <input type="number" id="meta-mercado-q" step="1" min="0" value="200" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm font-semibold tabular outline-none focus:border-sky-500">
+              </div>
+
+              <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3">
+                <label for="meta-imprevisto-pct" class="text-xs text-zinc-500 block mb-1">Imprevisto (% configurable)</label>
+                <input type="number" id="meta-imprevisto-pct" step="1" min="0" max="200" value="20" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm font-semibold tabular outline-none focus:border-sky-500">
+              </div>
+
+              <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between tabular">
+                <span class="text-xs text-zinc-500">Deberías ganar (<span class="q-label">Q1</span>)</span>
+                <strong id="meta-deberia-ganar-q" class="text-xl font-bold text-sky-500">$0.00</strong>
+                <span id="meta-deberia-ganar-mes" class="text-xs text-zinc-500">Mensual ref: $0.00</span>
+              </div>
+            </div>
+
+            <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3.5 text-xs space-y-1.5 tabular">
+              <p id="meta-desglose-lineas" class="text-zinc-600 dark:text-zinc-300"></p>
+              <p id="meta-analisis-pct" class="text-sky-600 dark:text-sky-400 font-medium"></p>
+              <p id="meta-comparativa-actual" class="text-zinc-500"></p>
+              <div id="meta-ia-respuesta" class="hidden pt-2 mt-1.5 border-t border-zinc-200/80 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed"></div>
+            </div>
+          </div>
+
           <!-- DESPLEGABLES DEL PLAN DE PAGO IA EN EL DASHBOARD -->
           <div id="dash-plan-ia-card" class="bg-white dark:bg-zinc-900/50 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -359,7 +404,7 @@
                 <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
                 <div>
                   <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Plan de Pago por Apartados (<span class="q-label">Q1</span>)</h3>
-                  <p class="text-xs text-zinc-500">Abre cada apartado para ver y marcar sus pendientes con check</p>
+                  <p class="text-xs text-zinc-500">Toca cada apartado para desplegarlo y marcar sus pendientes con check</p>
                 </div>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -1208,6 +1253,149 @@
       lucide.createIcons();
     }
 
+    function obtenerConfigMeta() {
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      const clave = `meta_ingresos_cfg_${usr}`;
+      try {
+        const raw = localStorage.getItem(clave);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            mercadoQ: Number(parsed.mercadoQ) >= 0 ? Number(parsed.mercadoQ) : 200,
+            imprevistoPct: Number(parsed.imprevistoPct) >= 0 ? Number(parsed.imprevistoPct) : 20
+          };
+        }
+      } catch (e) {}
+      return { mercadoQ: 200, imprevistoPct: 20 };
+    }
+
+    function guardarConfigMeta(mercadoQ, imprevistoPct) {
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      const clave = `meta_ingresos_cfg_${usr}`;
+      try {
+        localStorage.setItem(clave, JSON.stringify({
+          mercadoQ: Math.max(0, Number(mercadoQ) || 0),
+          imprevistoPct: Math.max(0, Number(imprevistoPct) || 0)
+        }));
+      } catch (e) {}
+    }
+
+    function sincronizarInputsMetaDesdeStorage() {
+      const cfg = obtenerConfigMeta();
+      const inpMercado = document.getElementById('meta-mercado-q');
+      const inpPct = document.getElementById('meta-imprevisto-pct');
+      if (inpMercado && document.activeElement !== inpMercado) inpMercado.value = cfg.mercadoQ;
+      if (inpPct && document.activeElement !== inpPct) inpPct.value = cfg.imprevistoPct;
+    }
+
+    function analizarPorcentajeImprevisto(pct) {
+      if (pct < 10) {
+        return `Margen de imprevisto en ${pct}%: ajustado. Cubre lo básico, pero cualquier reparación en casa o salida extra puede apretar tu caja.`;
+      }
+      if (pct <= 25) {
+        return `Margen de imprevisto en ${pct}%: equilibrado y realista. Da margen para imprevistos/reparaciones, avanzar con deudas y mantener algo de disfrute sin desordenar el mes.`;
+      }
+      return `Margen de imprevisto en ${pct}%: amplio. Te da mayor colchón para imprevistos y disfrute, a cambio de exigir una meta de ingresos más alta.`;
+    }
+
+    function actualizarMetaIngresosUI() {
+      const inpMercado = document.getElementById('meta-mercado-q');
+      const inpPct = document.getElementById('meta-imprevisto-pct');
+      if (!inpMercado || !inpPct) return;
+
+      const mercadoQ = Math.max(0, Number(inpMercado.value) || 0);
+      const pct = Math.max(0, Number(inpPct.value) || 0);
+      guardarConfigMeta(mercadoQ, pct);
+
+      const m = calcularMetricasQuincena();
+      const fijosQ = m.totalFijosGlobal / 2;
+      const baseOperativaQ = fijosQ + mercadoQ;
+      const imprevistoQ = baseOperativaQ * (pct / 100);
+      const deberiaGanarQ = baseOperativaQ + imprevistoQ;
+      const deberiaGanarMes = deberiaGanarQ * 2;
+
+      const elGanarQ = document.getElementById('meta-deberia-ganar-q');
+      const elGanarMes = document.getElementById('meta-deberia-ganar-mes');
+      const elDesglose = document.getElementById('meta-desglose-lineas');
+      const elAnalisis = document.getElementById('meta-analisis-pct');
+      const elComp = document.getElementById('meta-comparativa-actual');
+      const elBadge = document.getElementById('meta-estado-badge');
+
+      if (elGanarQ) elGanarQ.innerText = fmtMonto('$' + deberiaGanarQ.toFixed(2));
+      if (elGanarMes) elGanarMes.innerText = montosOcultos ? 'Mensual ref: ****' : `Mensual ref: $${deberiaGanarMes.toFixed(2)}`;
+
+      if (elDesglose) {
+        elDesglose.innerText = montosOcultos
+          ? `Base ${quincenaActiva}: **** (Fijos ref **** + Mercado ****) + Imprevisto (${pct}%): ****`
+          : `Base ${quincenaActiva}: $${baseOperativaQ.toFixed(2)} (Fijos ref $${fijosQ.toFixed(2)} + Mercado $${mercadoQ.toFixed(2)}) + Imprevisto (${pct}%): $${imprevistoQ.toFixed(2)}`;
+      }
+
+      if (elAnalisis) {
+        elAnalisis.innerText = analizarPorcentajeImprevisto(pct);
+      }
+
+      const ingresoProyectadoQ = m.porCobrarQ;
+      const diferencia = ingresoProyectadoQ - deberiaGanarQ;
+
+      if (elComp) {
+        if (montosOcultos) {
+          elComp.innerText = `Por cobrar en ${quincenaActiva}: **** vs Meta: ****`;
+        } else if (diferencia >= 0) {
+          elComp.innerText = `Por cobrar en ${quincenaActiva}: $${ingresoProyectadoQ.toFixed(2)} · Cubres la meta con +$${diferencia.toFixed(2)} de holgura.`;
+        } else {
+          elComp.innerText = `Por cobrar en ${quincenaActiva}: $${ingresoProyectadoQ.toFixed(2)} · Te faltan $${Math.abs(diferencia).toFixed(2)} para llegar a la meta.`;
+        }
+      }
+
+      if (elBadge) {
+        if (montosOcultos) {
+          elBadge.innerText = 'Oculto';
+        } else if (diferencia >= 0) {
+          elBadge.innerText = `Cubierto (+$${diferencia.toFixed(2)})`;
+          elBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 tabular';
+        } else {
+          elBadge.innerText = `Faltan $${Math.abs(diferencia).toFixed(2)}`;
+          elBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 tabular';
+        }
+      }
+    }
+
+    function pedirAnalisisMetaIA() {
+      const box = document.getElementById('meta-ia-respuesta');
+      if (!box || !usuarioActual) return;
+      const cfg = obtenerConfigMeta();
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-sky-500">Analizando tus gastos fijos, ingresos actuales, deudas y porcentaje de imprevisto con IA...</span>';
+
+      llamarBackend("generarPlanIA", {
+        quincena: quincenaActiva,
+        usuario: usuarioActual.usuario,
+        metaCfg: cfg
+      }, 35000).then(data => {
+        const parsed = typeof data === "string" ? JSON.parse(data) : data;
+        if (parsed.error) {
+          box.innerHTML = `<span class="text-rose-500">Error: ${parsed.error}</span>`;
+        } else {
+          const lineas = String(parsed.plan || '').split(/\r?\n/);
+          const idxDiag = lineas.findIndex(l => /^diagnostico\s+de\s+ingreso\s+meta\b/i.test(l.replace(/\*\*/g, '').trim()));
+          let extracto = '';
+          if (idxDiag >= 0) {
+            const recogidas = [];
+            for (let i = idxDiag + 1; i < lineas.length; i++) {
+              const t = lineas[i].trim();
+              if (!t) continue;
+              if (esEncabezadoApartado(t)) break;
+              recogidas.push(t);
+            }
+            extracto = recogidas.join('\n');
+          }
+          box.innerText = extracto || parsed.plan;
+        }
+      }).catch(err => {
+        box.innerHTML = `<span class="text-rose-500">Error: ${err.message}</span>`;
+      });
+    }
+
     let usuarioActual = null;
     let sidebarContraido = false;
     let esMovil = false;
@@ -1520,13 +1708,14 @@
     function obtenerPlanGrupos() {
       const remotos = quincenaActiva === 'Q2' ? estado.plan_q2 : estado.plan_q1;
       if (Array.isArray(remotos)) {
-        try { localStorage.setItem(getPlanKey(), JSON.stringify(remotos)); } catch (e) {}
-        return remotos;
+        const normalizados = remotos.map(g => ({ ...g, abierto: false }));
+        try { localStorage.setItem(getPlanKey(), JSON.stringify(normalizados)); } catch (e) {}
+        return normalizados;
       }
       try {
         const raw = localStorage.getItem(getPlanKey());
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
+        return Array.isArray(arr) ? arr.map(g => ({ ...g, abierto: false })) : [];
       } catch (e) {
         return [];
       }
@@ -1560,6 +1749,7 @@
       const t = linea.replace(/\*\*/g, '').trim();
       if (!t) return false;
       const patrones = [
+        /^diagnostico\s+de\s+ingreso\s+meta\b/i,
         /^aparta\s+primero\b/i,
         /^apartar\s+primero\b/i,
         /^paga\s*\/?\s*abona\s+hoy\b/i,
@@ -1591,7 +1781,7 @@
           grupoActual = {
             id: `grp_${Date.now()}_${idx}`,
             titulo: tituloLimpio,
-            abierto: true,
+            abierto: false,
             items: []
           };
           grupos.push(grupoActual);
@@ -1601,7 +1791,7 @@
             grupoActual = {
               id: `grp_${Date.now()}_${idx}`,
               titulo: 'Plan de Pagos',
-              abierto: true,
+              abierto: false,
               items: []
             };
             grupos.push(grupoActual);
@@ -1650,12 +1840,12 @@
         grp = {
           id: `grp_${Date.now()}`,
           titulo: nombreGrupo,
-          abierto: true,
+          abierto: false,
           items: []
         };
         grupos.push(grp);
       } else {
-        grp.abierto = true;
+        grp.abierto = false;
       }
 
       grp.items.push({
@@ -1731,8 +1921,9 @@
       cont.innerHTML = grupos.map(g => {
         const gHechos = g.items.filter(x => x.hecho).length;
         const gTotal = g.items.length;
+        const estaAbierto = g.abierto === true;
         return `
-          <details class="plan-group bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden" ${g.abierto !== false ? 'open' : ''} ontoggle="alternarEstadoGrupoPlan('${g.id}', this.open)">
+          <details class="plan-group bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/90 rounded-xl overflow-hidden" ${estaAbierto ? 'open' : ''} ontoggle="alternarEstadoGrupoPlan('${g.id}', this.open)">
             <summary class="px-3.5 py-3 flex items-center justify-between gap-2 select-none hover:bg-zinc-100/70 dark:hover:bg-zinc-900/70 transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 <i data-lucide="chevron-down" class="plan-chev w-4 h-4 text-emerald-500 transition-transform shrink-0"></i>
@@ -1870,6 +2061,7 @@
       document.getElementById('pd-fecha').value = hoy;
       detectarDispositivo();
       actualizarIconoOjo();
+      sincronizarInputsMetaDesdeStorage();
       const sesionGuardada = localStorage.getItem('finanzas_user') || sessionStorage.getItem('finanzas_user');
       if (sesionGuardada) {
         usuarioActual = JSON.parse(sesionGuardada);
@@ -1944,6 +2136,7 @@
       document.getElementById('mob-sheet-usuarios').classList.toggle('hidden', !esAdmin);
       
       detectarDispositivo();
+      sincronizarInputsMetaDesdeStorage();
       renderizarPlanDashboard();
       cargarDatos();
     }
@@ -2354,6 +2547,9 @@
       if (gsTotalEl) gsTotalEl.innerText = fmtMonto('$' + m.sumGastosTotal.toFixed(2));
       const dbTotalEl = document.getElementById('db-total-pendiente');
       if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
+
+      sincronizarInputsMetaDesdeStorage();
+      actualizarMetaIngresosUI();
 
       const deudasOrd = [...estado.deudas].sort((a, b) => {
         const fa = extraerFechaInputISO(a.fecha_adquisicion) || '9999-12-31';
@@ -2839,8 +3035,9 @@
 
     function pedirPlanIA() {
       const box = document.getElementById('resultado-ia');
+      const cfg = obtenerConfigMeta();
       box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
-      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario }, 35000)
+      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario, metaCfg: cfg }, 35000)
         .then(data => {
           const parsed = typeof data === "string" ? JSON.parse(data) : data;
           if (parsed.error) {
