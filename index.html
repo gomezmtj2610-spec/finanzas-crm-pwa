@@ -359,7 +359,7 @@
                 <span class="p-2 rounded-xl bg-sky-500/15 text-sky-500"><i data-lucide="target" class="w-4 h-4"></i></span>
                 <div>
                   <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Meta de Ingresos · Estimado IA Editable</h3>
-                  <p class="text-xs text-zinc-500">Calcula cuánto deberías ganar según gastos fijos, ingreso actual, deudas, mercado e imprevistos</p>
+                  <p class="text-xs text-zinc-500">Calcula cuánto deberías ganar según gastos fijos por quincena, ingreso actual, deudas, mercado e imprevistos</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
@@ -1308,7 +1308,7 @@
       guardarConfigMeta(mercadoQ, pct);
 
       const m = calcularMetricasQuincena();
-      const fijosQ = m.totalFijosGlobal / 2;
+      const fijosQ = m.totalFijosGlobal;
       const baseOperativaQ = fijosQ + mercadoQ;
       const imprevistoQ = baseOperativaQ * (pct / 100);
       const deberiaGanarQ = baseOperativaQ + imprevistoQ;
@@ -1326,8 +1326,8 @@
 
       if (elDesglose) {
         elDesglose.innerText = montosOcultos
-          ? `Base ${quincenaActiva}: **** (Fijos ref **** + Mercado ****) + Imprevisto (${pct}%): ****`
-          : `Base ${quincenaActiva}: $${baseOperativaQ.toFixed(2)} (Fijos ref $${fijosQ.toFixed(2)} + Mercado $${mercadoQ.toFixed(2)}) + Imprevisto (${pct}%): $${imprevistoQ.toFixed(2)}`;
+          ? `Base ${quincenaActiva}: **** (Fijos **** + Mercado ****) + Imprevisto (${pct}%): ****`
+          : `Base ${quincenaActiva}: $${baseOperativaQ.toFixed(2)} (Fijos $${fijosQ.toFixed(2)} + Mercado $${mercadoQ.toFixed(2)}) + Imprevisto (${pct}%): $${imprevistoQ.toFixed(2)}`;
       }
 
       if (elAnalisis) {
@@ -1636,7 +1636,7 @@
           <p>Tengo Hoy: <strong>${fmtMonto('$' + m.saldoHoy.toFixed(2))}</strong></p>
           <p>Por Cobrar: <strong>${fmtMonto('$' + m.porCobrarQ.toFixed(2))}</strong></p>
           <p>Balance Total: <strong>${fmtMonto('$' + m.balanceUnificado.toFixed(2))}</strong></p>
-          <p>Gastos Fijos (Q1+Q2): <strong>${fmtMonto('$' + m.totalFijosGlobal.toFixed(2))}</strong></p>
+          <p>Gastos Fijos: <strong>${fmtMonto('$' + m.totalFijosGlobal.toFixed(2))}</strong></p>
           <p>Plan IA: <strong>${hechosPasos}/${totalPasos}</strong> pasos marcados</p>
         `;
       }
@@ -1677,7 +1677,7 @@
             `Tengo Hoy: $${m.saldoHoy.toFixed(2)}`,
             `Por Cobrar: $${m.porCobrarQ.toFixed(2)} (Base $${m.baseQ.toFixed(2)} + Extras $${m.sumCom.toFixed(2)})`,
             `Balance Total: $${m.balanceUnificado.toFixed(2)}`,
-            `Gastos Fijos (Q1+Q2): $${m.totalFijosGlobal.toFixed(2)}`,
+            `Gastos Fijos: $${m.totalFijosGlobal.toFixed(2)}`,
             `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)}`,
             `Deuda Global: $${m.deudaGlobal.toFixed(2)}`,
             `Plan IA: ${hechosPasos}/${totalPasos} hechos`
@@ -2537,8 +2537,8 @@
       }
       if (fijosAviso) {
         fijosAviso.innerText = montosOcultos
-          ? 'Fijos (Q1+Q2): **** · No restados del Balance'
-          : `Fijos (Q1+Q2): $${m.totalFijosGlobal.toFixed(2)} vs. Balance $${m.balanceUnificado.toFixed(2)} (no descontados)`;
+          ? 'Fijos: **** · No restados del Balance'
+          : `Fijos: $${m.totalFijosGlobal.toFixed(2)} vs. Balance $${m.balanceUnificado.toFixed(2)} (no descontados)`;
       }
 
       const chTotalEl = document.getElementById('ch-total-quincena');
