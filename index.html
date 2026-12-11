@@ -341,7 +341,7 @@
                 <span class="p-2 rounded-xl bg-indigo-500/15 text-indigo-500"><i data-lucide="arrow-down-circle" class="w-4 h-4"></i></span>
                 <div>
                   <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pagos por Recibir (<span class="q-label">Q1</span>)</h3>
-                  <p class="text-xs text-zinc-500">Pendientes por cobrar: confirma o edita cada ingreso por separado al recibirlo</p>
+                  <p class="text-xs text-zinc-500">Sueldo base, total de comisiones y total de ingresos extra por separado</p>
                 </div>
               </div>
               <button type="button" onclick="editarSalarioRapido()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Sueldo Base</button>
@@ -513,7 +513,7 @@
                   </div>
                   <label class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
                     <input type="checkbox" id="ch-sumar-mano" checked class="rounded border-zinc-400 text-emerald-500">
-                    <span>Sumar directo a "Tengo Hoy" de esa quincena</span>
+                    <span>Sumar directo a "Balance en Mano" de esa quincena</span>
                   </label>
                 </div>
                 <div class="bg-zinc-100/70 dark:bg-zinc-950/90 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800/90 space-y-2.5">
@@ -538,7 +538,7 @@
               </form>
             </div>
             <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
-              <h3 class="text-sm font-semibold mb-3.5">Ingresos Registrados (<span class="q-label">Q1</span>)</h3>
+              <h3 class="text-sm font-semibold mb-3.5">Historial de Ingresos (<span class="q-label">Q1</span>)</h3>
               <div id="lista-chatter-container"></div>
             </div>
           </div>
@@ -1703,9 +1703,22 @@
         .catch(err => { setLoader(false); alert(err.message); });
     }
 
+    function esRegistroComision(reg) {
+      const det = String(reg && reg.detalle ? reg.detalle : '').trim().toLowerCase();
+      return det.startsWith('comisión') || det.startsWith('comision');
+    }
+
     function renderizarPagosPorRecibir(m) {
       const cont = document.getElementById('lista-por-recibir');
       if (!cont) return;
+
+      const totalComisionesQ = (m.ventasQ || [])
+        .filter(c => esRegistroComision(c))
+        .reduce((a, b) => a + (Number(b.comision) || 0), 0);
+
+      const totalExtrasQ = (m.ventasQ || [])
+        .filter(c => !esRegistroComision(c))
+        .reduce((a, b) => a + (Number(b.comision) || 0), 0);
 
       const items = [];
       if (m.baseQ > 0) {
@@ -1713,19 +1726,28 @@
           tipo: 'BASE_Q',
           id: '',
           titulo: `Sueldo Base (${quincenaActiva})`,
-          subtitulo: 'Por cobrar al llegar pago',
+          subtitulo: 'Pendiente por cobrar',
           monto: m.baseQ
         });
       }
-      (m.ventasQ || []).forEach(c => {
+      if (totalComisionesQ > 0) {
         items.push({
-          tipo: 'COMISION',
-          id: c.id,
-          titulo: c.detalle || 'Comisión / Extra',
-          subtitulo: `${formatearFechaVisible(c.fecha)} · Pendiente por cobrar`,
-          monto: Number(c.comision) || 0
+          tipo: 'COMISION_TOTAL',
+          id: '',
+          titulo: `Total Comisiones (${quincenaActiva})`,
+          subtitulo: 'Acumulado pendiente según historial',
+          monto: totalComisionesQ
         });
-      });
+      }
+      if (totalExtrasQ > 0) {
+        items.push({
+          tipo: 'EXTRA_TOTAL',
+          id: '',
+          titulo: `Total Ingresos Extra 100% (${quincenaActiva})`,
+          subtitulo: 'Acumulado pendiente según historial',
+          monto: totalExtrasQ
+        });
+      }
 
       if (!items.length) {
         cont.innerHTML = '<p class="text-xs text-zinc-500 py-2">No tienes pagos pendientes por recibir en esta quincena.</p>';
