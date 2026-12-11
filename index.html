@@ -263,13 +263,13 @@
         <!-- NOTIFICACIONES DE SUSCRIPCIONES (5 DÍAS Y 3 DÍAS) -->
         <div id="notificaciones-suscripciones" class="space-y-2.5"></div>
 
-        <!-- RESUMEN PRINCIPAL: SOLO VISIBLE EN PANEL FINANCIERO -->
+        <!-- RESUMEN PRINCIPAL LIMPIO: SOLO VISIBLE EN PANEL FINANCIERO -->
         <section id="finanzas-kpi-cards" class="space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-white dark:bg-zinc-900/60 border border-emerald-500/35 p-4 rounded-2xl">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">Tengo Hoy (<span class="q-label">Q1</span>)</span>
-                <button type="button" onclick="editarSaldoHoy()" title="Actualizar cuánto tengo hoy en esta quincena" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition shrink-0">
+                <span class="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">Balance Total en Mano (<span class="q-label">Q1</span>)</span>
+                <button type="button" onclick="editarSaldoHoy()" title="Actualizar dinero real en mano" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition shrink-0">
                   <span>Ajustar</span>
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                 </button>
@@ -280,44 +280,26 @@
 
             <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-medium text-zinc-500">Por Cobrar (<span class="q-label">Q1</span>)</span>
-                <button type="button" onclick="editarSalarioRapido()" title="Editar mi sueldo base mensual" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 transition shrink-0">
-                  <span>Base</span>
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                </button>
-              </div>
-              <p id="card-ingreso" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
-              <p id="card-desglose-ingreso" class="text-xs text-zinc-500 mt-1 tabular">Base $0 + $0 extras</p>
-            </div>
-
-            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs sm:text-sm font-medium text-zinc-500">Balance Total</span>
-                <span class="p-1.5 rounded-xl bg-sky-500/10 text-sky-500 shrink-0"><i data-lucide="scale" class="w-4 h-4"></i></span>
-              </div>
-              <p id="card-libre" class="text-xl sm:text-2xl font-bold mt-1.5 tabular">$0.00</p>
-              <p id="card-desglose-gastos" class="text-xs text-zinc-500 mt-1 tabular">Gastos Q1: $0.00</p>
-            </div>
-
-            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
-              <div class="flex items-center justify-between gap-2">
                 <span class="text-xs sm:text-sm font-medium text-zinc-500">Deuda Global</span>
                 <span class="p-1.5 rounded-xl bg-amber-500/10 text-amber-500 shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
               </div>
               <p id="card-deudas" class="text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1.5 tabular">$0.00</p>
               <p class="text-xs text-zinc-500 mt-1">Saldo por saldar</p>
             </div>
+
+            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-medium text-zinc-500">Gastos (<span class="q-label">Q1</span>)</span>
+                <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="text-xs font-medium text-rose-500 hover:underline shrink-0">Ver gastos</button>
+              </div>
+              <p id="card-gastos-q" class="text-xl sm:text-2xl font-bold text-rose-500 mt-1.5 tabular">$0.00</p>
+              <p class="text-xs text-zinc-500 mt-1">Registrados en la quincena</p>
+            </div>
           </div>
 
-          <!-- AVISO DE GASTOS FIJOS VS BALANCE + RESPALDO / CIERRE -->
+          <!-- BARRA COMPACTA DE RESPALDO / CIERRE -->
           <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="liquidez-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-                <p id="liquidez-texto" class="text-zinc-600 dark:text-zinc-300 tabular truncate">Holgura tras gastos por pagar de <span class="q-label">Q1</span>: $0.00</p>
-              </div>
-              <span id="fijos-vs-balance-aviso" class="text-[11px] text-indigo-500 dark:text-indigo-400 tabular truncate">Fijos: $0.00 · No restados del Balance</span>
-            </div>
+            <span class="text-zinc-500 font-medium">Control de quincena <strong class="q-label text-zinc-800 dark:text-zinc-200">Q1</strong></span>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <button type="button" onclick="descargarRespaldoJSON()" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-500"></i>
@@ -340,30 +322,49 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="bg-white hover:bg-zinc-100/70 dark:bg-zinc-900/40 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3.5 sm:p-4 rounded-2xl text-left transition flex items-center gap-3.5">
               <span class="p-2.5 rounded-xl bg-rose-500/10 text-rose-500 shrink-0"><i data-lucide="receipt" class="w-5 h-5"></i></span>
-              <div class="min-w-0"><p class="text-sm font-semibold">Anotar gasto (ej: comida $20)</p><p class="text-xs text-zinc-500 mt-0.5">Se descuenta solo de lo que tienes hoy en <span class="q-label">Q1</span></p></div>
+              <div class="min-w-0"><p class="text-sm font-semibold">Anotar gasto o urgente</p><p class="text-xs text-zinc-500 mt-0.5">Registra gastos y compromisos urgentes</p></div>
             </button>
             <button type="button" onclick="navegar('compras', 'Lo que Quiero Comprar')" class="bg-white hover:bg-zinc-100/70 dark:bg-zinc-900/40 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3.5 sm:p-4 rounded-2xl text-left transition flex items-center gap-3.5">
               <span class="p-2.5 rounded-xl bg-pink-500/10 text-pink-500 shrink-0"><i data-lucide="shopping-cart" class="w-5 h-5"></i></span>
-              <div class="min-w-0"><p class="text-sm font-semibold">Lo que quiero comprar</p><p class="text-xs text-zinc-500 mt-0.5">Anota caprichos y ve cuánto llevas apartado</p></div>
+              <div class="min-w-0"><p class="text-sm font-semibold">Lo que quiero comprar</p><p class="text-xs text-zinc-500 mt-0.5">Anota metas y ve cuánto llevas apartado</p></div>
             </button>
             <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="bg-white hover:bg-zinc-100/70 dark:bg-zinc-900/40 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3.5 sm:p-4 rounded-2xl text-left transition flex items-center gap-3.5">
               <span class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 shrink-0"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
-              <div class="min-w-0"><p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Planificar pago de deudas</p><p class="text-xs text-zinc-500 mt-0.5">Deudas y qué puedes comprar esta quincena</p></div>
+              <div class="min-w-0"><p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">Planificar pago de deudas</p><p class="text-xs text-zinc-500 mt-0.5">Prioriza urgentes, deudas y compras</p></div>
             </button>
           </div>
 
-          <!-- META QUINCENAL Y MENSUAL DE INGRESOS (CUÁNTO DEBERÍA GANAR) -->
+          <!-- PAGOS POR RECIBIR (SEPARADO DEL BALANCE TOTAL) -->
+          <div id="dash-por-recibir-card" class="bg-white dark:bg-zinc-900/50 border border-indigo-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="p-2 rounded-xl bg-indigo-500/15 text-indigo-500"><i data-lucide="arrow-down-circle" class="w-4 h-4"></i></span>
+                <div>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pagos por Recibir (<span class="q-label">Q1</span>)</h3>
+                  <p class="text-xs text-zinc-500">Pendientes por cobrar: confirma o edita cada ingreso por separado al recibirlo</p>
+                </div>
+              </div>
+              <button type="button" onclick="editarSalarioRapido()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Sueldo Base</button>
+            </div>
+            <div id="lista-por-recibir" class="space-y-2 text-sm"></div>
+          </div>
+
+          <!-- META QUINCENAL Y MENSUAL DE INGRESOS (CON BOTÓN EDITAR) -->
           <div id="dash-meta-ingresos-card" class="bg-white dark:bg-zinc-900/50 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="p-2 rounded-xl bg-sky-500/15 text-sky-500"><i data-lucide="target" class="w-4 h-4"></i></span>
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Meta de Ingresos · Estimado IA Editable</h3>
-                  <p class="text-xs text-zinc-500">Calcula cuánto deberías ganar según gastos fijos por quincena, ingreso actual, deudas, mercado e imprevistos</p>
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Meta de Ingresos · Estimado IA</h3>
+                  <p class="text-xs text-zinc-500">Basado en gastos fijos por quincena, ingreso actual, deudas, mercado e imprevistos</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span id="meta-estado-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 tabular">Calculando...</span>
+                <button type="button" id="btn-editar-meta" onclick="toggleModoEditarMeta()" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5 text-sky-500"></i>
+                  <span id="txt-editar-meta">Editar</span>
+                </button>
                 <button type="button" onclick="pedirAnalisisMetaIA()" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-semibold flex items-center gap-1">
                   <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
                   <span>Análisis IA</span>
@@ -373,13 +374,19 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
               <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3">
-                <label for="meta-mercado-q" class="text-xs text-zinc-500 block mb-1">Mercado por quincena ($ USD)</label>
-                <input type="number" id="meta-mercado-q" step="1" min="0" value="200" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm font-semibold tabular outline-none focus:border-sky-500">
+                <span class="text-xs text-zinc-500 block mb-1">Mercado por quincena</span>
+                <p id="meta-mercado-vista" class="text-base font-bold tabular">$200.00</p>
+                <div id="meta-mercado-edit-box" class="hidden mt-1.5">
+                  <input type="number" id="meta-mercado-q" step="1" min="0" value="200" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold tabular outline-none focus:border-sky-500">
+                </div>
               </div>
 
               <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3">
-                <label for="meta-imprevisto-pct" class="text-xs text-zinc-500 block mb-1">Imprevisto (% configurable)</label>
-                <input type="number" id="meta-imprevisto-pct" step="1" min="0" max="200" value="20" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-3 py-2 text-sm font-semibold tabular outline-none focus:border-sky-500">
+                <span class="text-xs text-zinc-500 block mb-1">Porcentaje de imprevisto</span>
+                <p id="meta-pct-vista" class="text-base font-bold tabular">20%</p>
+                <div id="meta-pct-edit-box" class="hidden mt-1.5">
+                  <input type="number" id="meta-imprevisto-pct" step="1" min="0" max="200" value="20" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-sm font-semibold tabular outline-none focus:border-sky-500">
+                </div>
               </div>
 
               <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between tabular">
@@ -537,7 +544,7 @@
           </div>
         </section>
 
-        <!-- VISTA 3: CONTROL DE GASTOS (INTERFAZ PROPIA) -->
+        <!-- VISTA 3: CONTROL DE GASTOS + COMPROMISOS URGENTES -->
         <section id="sec-gastos" class="tab-sec hidden space-y-4 sm:space-y-5">
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -571,7 +578,7 @@
                 <div>
                   <label class="text-zinc-500 text-xs block mb-1">¿De dónde sale este dinero?</label>
                   <select id="gs-estado-pago" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none font-medium">
-                    <option value="PAGADO_HOY">Ya lo pagué hoy (Restar de "Tengo Hoy")</option>
+                    <option value="PAGADO_HOY">Ya lo pagué hoy (Restar de "Balance en Mano")</option>
                     <option value="POR_PAGAR">Por pagar al cobrar la quincena</option>
                   </select>
                 </div>
@@ -617,26 +624,36 @@
                 <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-3 rounded-xl transition">Registrar Gasto</button>
               </form>
             </div>
-            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                <h3 class="text-sm font-semibold">Gastos (<span class="q-label">Q1</span>)</h3>
-                <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
-                  <button type="button" onclick="filtrarGastosUI('TODOS')" id="fg-TODOS" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Todos</button>
-                  <button type="button" onclick="filtrarGastosUI('Gasto Fijo')" id="fg-FIJO" class="px-2.5 py-1 rounded-md text-zinc-500">Fijos</button>
-                  <button type="button" onclick="filtrarGastosUI('Gasto Variable')" id="fg-VAR" class="px-2.5 py-1 rounded-md text-zinc-500">Variables</button>
+            <div class="lg:col-span-2 space-y-4">
+              <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                  <h3 class="text-sm font-semibold">Gastos (<span class="q-label">Q1</span>)</h3>
+                  <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
+                    <button type="button" onclick="filtrarGastosUI('TODOS')" id="fg-TODOS" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Todos</button>
+                    <button type="button" onclick="filtrarGastosUI('Gasto Fijo')" id="fg-FIJO" class="px-2.5 py-1 rounded-md text-zinc-500">Fijos</button>
+                    <button type="button" onclick="filtrarGastosUI('Gasto Variable')" id="fg-VAR" class="px-2.5 py-1 rounded-md text-zinc-500">Variables</button>
+                  </div>
                 </div>
+                <div id="lista-gastos-container"></div>
               </div>
-              <div id="lista-gastos-container"></div>
+
+              <div class="bg-white dark:bg-zinc-900/60 border border-rose-500/30 p-4 sm:p-5 rounded-2xl space-y-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-rose-600 dark:text-rose-400">Compromisos Urgentes / Imprevistos</h3>
+                  <p class="text-xs text-zinc-500 mt-0.5">Registra abonos con fecha y origen del dinero, edita o marca como pagado para pasarlo a gastos pagados.</p>
+                </div>
+                <div id="lista-urgentes-gastos" class="space-y-2.5"></div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- VISTA 4: DEUDAS Y CUENTAS (INTERFAZ PROPIA) -->
+        <!-- VISTA 4: DEUDAS Y CUENTAS + COMPROMISOS URGENTES -->
         <section id="sec-deudas" class="tab-sec hidden space-y-4 sm:space-y-5">
           <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-sm sm:text-base font-semibold">Deudas y Cuentas por Pagar</h2>
-              <p class="text-xs text-zinc-500 mt-0.5">Abonos, edición de fechas/montos y cuentas ordenadas por antigüedad.</p>
+              <p class="text-xs text-zinc-500 mt-0.5">Abonos, edición de fechas/montos y compromisos urgentes.</p>
             </div>
             <div class="flex items-center gap-4 tabular">
               <div>
@@ -650,28 +667,70 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-            <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl h-fit">
-              <h3 class="text-sm font-semibold mb-1">Nueva Cuenta por Pagar</h3>
-              <p class="text-xs text-zinc-500 mb-3.5">La IA leerá desde cuándo tienes la deuda para darle prioridad automática.</p>
-              <form onsubmit="submitDeuda(event)" class="space-y-3 text-sm">
-                <div><label class="text-zinc-500 text-xs block mb-1">Concepto o Acreedor</label><input type="text" id="db-concepto" placeholder="Ej: Préstamo, cuota, servicio..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
-                <div class="grid grid-cols-2 gap-2.5">
-                  <div><label class="text-zinc-500 text-xs block mb-1">Total ($)</label><input type="number" id="db-total" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
-                  <div><label class="text-zinc-500 text-xs block mb-1">Abonado ($)</label><input type="number" id="db-abonado" step="0.01" value="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
-                </div>
-                <div><label class="text-zinc-500 text-xs block mb-1">¿Desde cuándo tienes esta deuda?</label><input type="date" id="db-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
-                <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-3 rounded-xl transition">Agregar Cuenta</button>
-              </form>
-            </div>
-            <div class="lg:col-span-2 bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                <h3 class="text-sm font-semibold">Cuentas · <span id="filtro-deuda-lbl" class="text-zinc-500 font-normal">Activas</span></h3>
-                <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
-                  <button type="button" onclick="filtrarDeudasUI('ACTIVAS')" id="fd-ACT" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Pendientes</button>
-                  <button type="button" onclick="filtrarDeudasUI('TODAS')" id="fd-ALL" class="px-2.5 py-1 rounded-md text-zinc-500">Todas</button>
-                </div>
+            <div class="space-y-4 h-fit">
+              <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
+                <h3 class="text-sm font-semibold mb-1">Nueva Cuenta por Pagar</h3>
+                <p class="text-xs text-zinc-500 mb-3.5">La IA leerá desde cuándo tienes la deuda para darle prioridad automática.</p>
+                <form onsubmit="submitDeuda(event)" class="space-y-3 text-sm">
+                  <div><label class="text-zinc-500 text-xs block mb-1">Concepto o Acreedor</label><input type="text" id="db-concepto" placeholder="Ej: Préstamo, cuota, servicio..." required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none"></div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div><label class="text-zinc-500 text-xs block mb-1">Total ($)</label><input type="number" id="db-total" step="0.01" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
+                    <div><label class="text-zinc-500 text-xs block mb-1">Abonado ($)</label><input type="number" id="db-abonado" step="0.01" value="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular"></div>
+                  </div>
+                  <div><label class="text-zinc-500 text-xs block mb-1">¿Desde cuándo tienes esta deuda?</label><input type="date" id="db-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none"></div>
+                  <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 font-semibold py-3 rounded-xl transition">Agregar Cuenta</button>
+                </form>
               </div>
-              <div id="lista-deudas" class="space-y-2.5"></div>
+
+              <div class="bg-white dark:bg-zinc-900/60 border border-rose-500/30 p-4 sm:p-5 rounded-2xl">
+                <h3 class="text-sm font-semibold text-rose-600 dark:text-rose-400 mb-1">Nuevo Compromiso Urgente / Imprevisto</h3>
+                <p class="text-xs text-zinc-500 mb-3.5">Para pagos puntuales con fecha límite antes o al llegar la quincena.</p>
+                <form onsubmit="submitUrgente(event)" class="space-y-3 text-sm">
+                  <div>
+                    <label class="text-zinc-500 text-xs block mb-1">Concepto / Imprevisto</label>
+                    <input type="text" id="urg-concepto" placeholder="Ej: Compromiso puntual" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="text-zinc-500 text-xs block mb-1">Monto ($ USD)</label>
+                      <input type="number" id="urg-monto" step="0.01" min="0.01" placeholder="0.00" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+                    </div>
+                    <div>
+                      <label class="text-zinc-500 text-xs block mb-1">Fecha límite</label>
+                      <input type="date" id="urg-fecha" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-zinc-500 text-xs block mb-1">Quincena asociada</label>
+                    <select id="urg-quincena" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+                      <option value="Q1">Q1</option>
+                      <option value="Q2">Q2</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-3 rounded-xl transition">Guardar Urgente</button>
+                </form>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-4">
+              <div class="bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 p-4 sm:p-5 rounded-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                  <h3 class="text-sm font-semibold">Cuentas · <span id="filtro-deuda-lbl" class="text-zinc-500 font-normal">Activas</span></h3>
+                  <div class="inline-flex bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs">
+                    <button type="button" onclick="filtrarDeudasUI('ACTIVAS')" id="fd-ACT" class="px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 font-medium shadow-2xs">Pendientes</button>
+                    <button type="button" onclick="filtrarDeudasUI('TODAS')" id="fd-ALL" class="px-2.5 py-1 rounded-md text-zinc-500">Todas</button>
+                  </div>
+                </div>
+                <div id="lista-deudas" class="space-y-2.5"></div>
+              </div>
+
+              <div class="bg-white dark:bg-zinc-900/60 border border-rose-500/30 p-4 sm:p-5 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-rose-600 dark:text-rose-400">Compromisos Urgentes / Imprevistos</h3>
+                  <span id="urg-contador" class="text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-rose-500/10 text-rose-500 tabular">0 activos</span>
+                </div>
+                <div id="lista-urgentes-deudas" class="space-y-2.5"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -911,6 +970,87 @@
     </nav>
   </div>
 
+  <!-- MODAL COBRAR / EDITAR INGRESO PENDIENTE -->
+  <div id="modal-cobrar-ingreso" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">Confirmar Ingreso Recibido</h3>
+        <button type="button" onclick="cerrarModalCobrarIngreso()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="confirmarCobroIngreso(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="cob-tipo">
+        <input type="hidden" id="cob-id">
+        <input type="hidden" id="cob-quincena">
+        <div>
+          <span class="text-xs text-zinc-500 block">Concepto</span>
+          <p id="cob-concepto-lbl" class="font-semibold text-sm mt-0.5"></p>
+        </div>
+        <div>
+          <label class="text-zinc-500 text-xs block mb-1">Monto real recibido ($ USD)</label>
+          <input type="number" id="cob-monto" step="0.01" min="0" required class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 text-base font-semibold tabular outline-none focus:border-emerald-500">
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cerrarModalCobrarIngreso()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Pasar a Balance en Mano</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR / ABONAR COMPROMISO URGENTE -->
+  <div id="modal-urgente" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="urg-modal-titulo" class="text-base font-semibold">Gestionar Compromiso Urgente</h3>
+        <button type="button" onclick="cerrarModalUrgente()" class="text-zinc-400 hover:text-zinc-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="guardarModalUrgente(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="urg-modal-id">
+        <input type="hidden" id="urg-modal-modo">
+
+        <div id="urg-campos-editar" class="space-y-3">
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Concepto</label>
+            <input type="text" id="urg-edit-concepto" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-zinc-500 text-xs block mb-1">Monto total ($)</label>
+              <input type="number" id="urg-edit-total" step="0.01" min="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+            </div>
+            <div>
+              <label class="text-zinc-500 text-xs block mb-1">Fecha límite</label>
+              <input type="date" id="urg-edit-fecha" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div id="urg-campos-abono" class="hidden space-y-3">
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Monto del abono ($ USD)</label>
+            <input type="number" id="urg-abono-monto" step="0.01" min="0.01" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none tabular">
+          </div>
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">Fecha del abono</label>
+            <input type="date" id="urg-abono-fecha" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-2.5 py-2.5 outline-none">
+          </div>
+          <div>
+            <label class="text-zinc-500 text-xs block mb-1">¿De dónde sale el dinero?</label>
+            <select id="urg-abono-origen" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2.5 outline-none font-medium">
+              <option value="EN_MANO">Dinero que ya tenía en mano (Restar de Balance en Mano)</option>
+              <option value="QUINCENA">Dinero de la quincena / externo (Registrar gasto sin restar en mano)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="cerrarModalUrgente()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Cancelar</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL EDITAR GASTO FIJO -->
   <div id="modal-editar-gasto" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
@@ -1023,7 +1163,7 @@
       </button>
       <button type="button" onclick="cerrarMenuMovil(); editarSaldoHoy();" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
         <i data-lucide="wallet" class="w-5 h-5 text-emerald-500"></i>
-        <span>Ajustar Dinero que Tengo Hoy (<span class="q-label">Q1</span>)</span>
+        <span>Ajustar Balance en Mano (<span class="q-label">Q1</span>)</span>
       </button>
       <button type="button" onclick="cerrarMenuMovil(); descargarRespaldoJSON();" class="w-full p-3.5 rounded-xl bg-zinc-100 dark:bg-zinc-950 flex items-center gap-3 font-medium">
         <i data-lucide="download" class="w-5 h-5 text-emerald-500"></i>
@@ -1062,7 +1202,7 @@
           <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
         </button>
         <button type="button" onclick="cerrarAsistenteCierreQuincena(); editarSaldoHoy();" class="w-full py-2.5 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium text-left flex items-center justify-between">
-          <span>Ajustar "Tengo Hoy" de <span class="q-label">Q1</span></span>
+          <span>Ajustar Balance en Mano de <span class="q-label">Q1</span></span>
           <i data-lucide="pencil" class="w-4 h-4 text-sky-500"></i>
         </button>
         <button type="button" onclick="alternarQuincenaRapida(); cerrarAsistenteCierreQuincena();" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold flex items-center justify-center gap-2">
@@ -1278,6 +1418,337 @@
       lucide.createIcons();
     }
 
+    function obtenerUrgentes() {
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      try {
+        const raw = localStorage.getItem(`urgentes_imprevistos_${usr}`);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function guardarUrgentes(lista) {
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      try {
+        localStorage.setItem(`urgentes_imprevistos_${usr}`, JSON.stringify(lista));
+      } catch (e) {}
+      renderizarUrgentes();
+    }
+
+    function submitUrgente(e) {
+      e.preventDefault();
+      const concepto = document.getElementById('urg-concepto').value.trim();
+      const total = Math.max(0, Number(document.getElementById('urg-monto').value) || 0);
+      const fechaLimite = document.getElementById('urg-fecha').value || new Date().toISOString().split('T')[0];
+      const q = document.getElementById('urg-quincena').value || quincenaActiva;
+      if (!concepto || total <= 0) return;
+
+      const lista = obtenerUrgentes();
+      lista.push({
+        id: `urg_${Date.now()}`,
+        concepto,
+        total,
+        abonado: 0,
+        fecha_limite: fechaLimite,
+        ultima_fecha_abono: '',
+        quincena: q
+      });
+
+      document.getElementById('urg-concepto').value = '';
+      document.getElementById('urg-monto').value = '';
+      guardarUrgentes(lista);
+    }
+
+    function abrirModalUrgente(id, modo) {
+      const u = obtenerUrgentes().find(x => String(x.id) === String(id));
+      if (!u) return;
+
+      document.getElementById('urg-modal-id').value = u.id;
+      document.getElementById('urg-modal-modo').value = modo;
+
+      const boxEdit = document.getElementById('urg-campos-editar');
+      const boxAbono = document.getElementById('urg-campos-abono');
+      const titulo = document.getElementById('urg-modal-titulo');
+
+      if (modo === 'ABONAR') {
+        titulo.innerText = `Abonar · ${u.concepto}`;
+        boxEdit.classList.add('hidden');
+        boxAbono.classList.remove('hidden');
+        const pendiente = Math.max(0, (Number(u.total) || 0) - (Number(u.abonado) || 0));
+        document.getElementById('urg-abono-monto').value = pendiente > 0 ? pendiente.toFixed(2) : '';
+        document.getElementById('urg-abono-fecha').value = new Date().toISOString().split('T')[0];
+        document.getElementById('urg-abono-origen').value = 'EN_MANO';
+      } else {
+        titulo.innerText = 'Editar Compromiso Urgente';
+        boxEdit.classList.remove('hidden');
+        boxAbono.classList.add('hidden');
+        document.getElementById('urg-edit-concepto').value = u.concepto;
+        document.getElementById('urg-edit-total').value = Number(u.total) || 0;
+        document.getElementById('urg-edit-fecha').value = extraerFechaInputISO(u.fecha_limite);
+      }
+
+      const modal = document.getElementById('modal-urgente');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalUrgente() {
+      const modal = document.getElementById('modal-urgente');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function guardarModalUrgente(e) {
+      e.preventDefault();
+      const id = document.getElementById('urg-modal-id').value;
+      const modo = document.getElementById('urg-modal-modo').value;
+      const lista = obtenerUrgentes();
+      const idx = lista.findIndex(x => String(x.id) === String(id));
+      if (idx < 0) return;
+      const item = lista[idx];
+
+      if (modo === 'EDITAR') {
+        const nuevoConcepto = document.getElementById('urg-edit-concepto').value.trim();
+        const nuevoTotal = Math.max(0, Number(document.getElementById('urg-edit-total').value) || 0);
+        const nuevaFecha = document.getElementById('urg-edit-fecha').value || item.fecha_limite;
+        lista[idx] = {
+          ...item,
+          concepto: nuevoConcepto || item.concepto,
+          total: nuevoTotal,
+          abonado: Math.min(nuevoTotal, Number(item.abonado) || 0),
+          fecha_limite: nuevaFecha
+        };
+        cerrarModalUrgente();
+        guardarUrgentes(lista);
+        return;
+      }
+
+      const montoAbono = Math.max(0, Number(document.getElementById('urg-abono-monto').value) || 0);
+      const fechaAbono = document.getElementById('urg-abono-fecha').value || new Date().toISOString().split('T')[0];
+      const origen = document.getElementById('urg-abono-origen').value;
+      if (montoAbono <= 0) return;
+
+      const pendienteActual = Math.max(0, (Number(item.total) || 0) - (Number(item.abonado) || 0));
+      const abonoReal = Math.min(pendienteActual, montoAbono);
+      const nuevoAbonado = (Number(item.abonado) || 0) + abonoReal;
+      const quedaPendiente = Math.max(0, (Number(item.total) || 0) - nuevoAbonado);
+
+      cerrarModalUrgente();
+
+      const descontarEnMano = origen === 'EN_MANO';
+      const qAplicar = item.quincena || quincenaActiva;
+
+      setLoader(true, 'Registrando abono...');
+      llamarBackend("agregarGasto", {
+        data: {
+          fecha: fechaAbono,
+          quincena: qAplicar,
+          tipo: 'Gasto Variable',
+          categoria: 'Imprevistos',
+          descripcion: `Abono urgente: ${item.concepto}`,
+          estado_pago: descontarEnMano ? 'PAGADO_HOY' : 'POR_PAGAR',
+          descontar_de_mano: descontarEnMano,
+          direccion: 'USD_DIRECT',
+          modo_moneda: 'USD_DIRECT',
+          monto_usd: abonoReal,
+          monto_bs: 0,
+          tasa: 1
+        },
+        usuario: usuarioActual.usuario
+      }).then(res => {
+        estado = typeof res === "string" ? JSON.parse(res) : res;
+        const actualizada = quedaPendiente <= 0
+          ? lista.filter(x => String(x.id) !== String(id))
+          : lista.map(x => String(x.id) === String(id)
+              ? { ...x, abonado: Number(nuevoAbonado.toFixed(2)), ultima_fecha_abono: fechaAbono }
+              : x);
+        guardarUrgentes(actualizada);
+        renderizarTodo();
+        setLoader(false);
+      }).catch(err => {
+        setLoader(false);
+        alert(err.message);
+      });
+    }
+
+    function pagarUrgenteCompleto(id) {
+      const lista = obtenerUrgentes();
+      const item = lista.find(x => String(x.id) === String(id));
+      if (!item) return;
+
+      const pendiente = Math.max(0, (Number(item.total) || 0) - (Number(item.abonado) || 0));
+      if (pendiente <= 0) {
+        guardarUrgentes(lista.filter(x => String(x.id) !== String(id)));
+        return;
+      }
+
+      const descontarEnMano = confirm(`¿Saldar ${fmtMonto('$' + pendiente.toFixed(2))} de "${item.concepto}" desde tu Balance en Mano?\n\nAceptar = Descontar de Balance en Mano\nCancelar = Registrar como gasto pagado sin restar de Balance en Mano`);
+      const hoy = new Date().toISOString().split('T')[0];
+      const qAplicar = item.quincena || quincenaActiva;
+
+      setLoader(true, 'Registrando pago en gastos...');
+      llamarBackend("agregarGasto", {
+        data: {
+          fecha: hoy,
+          quincena: qAplicar,
+          tipo: 'Gasto Variable',
+          categoria: 'Imprevistos',
+          descripcion: item.concepto,
+          estado_pago: descontarEnMano ? 'PAGADO_HOY' : 'POR_PAGAR',
+          descontar_de_mano: descontarEnMano,
+          direccion: 'USD_DIRECT',
+          modo_moneda: 'USD_DIRECT',
+          monto_usd: pendiente,
+          monto_bs: 0,
+          tasa: 1
+        },
+        usuario: usuarioActual.usuario
+      }).then(res => {
+        estado = typeof res === "string" ? JSON.parse(res) : res;
+        guardarUrgentes(lista.filter(x => String(x.id) !== String(id)));
+        renderizarTodo();
+        setLoader(false);
+      }).catch(err => {
+        setLoader(false);
+        alert(err.message);
+      });
+    }
+
+    function eliminarUrgente(id) {
+      if (!confirm('¿Eliminar este compromiso urgente?')) return;
+      guardarUrgentes(obtenerUrgentes().filter(x => String(x.id) !== String(id)));
+    }
+
+    function renderizarUrgentes() {
+      const lista = obtenerUrgentes();
+      const contGastos = document.getElementById('lista-urgentes-gastos');
+      const contDeudas = document.getElementById('lista-urgentes-deudas');
+      const badge = document.getElementById('urg-contador');
+
+      if (badge) badge.innerText = `${lista.length} activos`;
+
+      const html = lista.length ? lista.map(u => {
+        const total = Number(u.total) || 0;
+        const abonado = Number(u.abonado) || 0;
+        const pendiente = Math.max(0, total - abonado);
+        const extraAbono = u.ultima_fecha_abono ? ` · Último abono: ${formatearFechaVisible(u.ultima_fecha_abono)}` : '';
+
+        return `
+          <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-rose-500/25 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold truncate">${u.concepto}</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-rose-500/15 text-rose-500 font-medium">${u.quincena || quincenaActiva}</span>
+              </div>
+              <p class="text-xs text-zinc-500 tabular">Límite: <strong>${formatearFechaVisible(u.fecha_limite)}</strong> · Total ${fmtMonto('$' + total.toFixed(2))} · Abonado ${fmtMonto('$' + abonado.toFixed(2))}${extraAbono}</p>
+            </div>
+            <div class="flex items-center gap-1.5 tabular shrink-0 flex-wrap">
+              <div class="text-right mr-1">
+                <span class="text-xs text-zinc-500 block">Pendiente</span>
+                <span class="text-sm font-bold text-rose-500">${fmtMonto('$' + pendiente.toFixed(2))}</span>
+              </div>
+              <button type="button" onclick="abrirModalUrgente('${u.id}', 'ABONAR')" class="bg-zinc-200 dark:bg-zinc-800 hover:bg-amber-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Abonar</button>
+              <button type="button" onclick="pagarUrgenteCompleto('${u.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">Pagado</button>
+              <button type="button" onclick="abrirModalUrgente('${u.id}', 'EDITAR')" class="bg-zinc-200 dark:bg-zinc-800 hover:bg-sky-600 hover:text-white px-2.5 py-1.5 rounded-lg text-xs font-medium">Editar</button>
+              <button type="button" onclick="eliminarUrgente('${u.id}')" class="text-zinc-400 hover:text-rose-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-center text-zinc-500 py-4 text-xs">Sin compromisos urgentes pendientes.</p>';
+
+      if (contGastos) contGastos.innerHTML = html;
+      if (contDeudas) contDeudas.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function abrirModalCobrarIngreso(tipo, id, concepto, montoSugerido, q) {
+      document.getElementById('cob-tipo').value = tipo;
+      document.getElementById('cob-id').value = id || '';
+      document.getElementById('cob-quincena').value = q || quincenaActiva;
+      document.getElementById('cob-concepto-lbl').innerText = concepto;
+      document.getElementById('cob-monto').value = (Number(montoSugerido) || 0).toFixed(2);
+
+      const modal = document.getElementById('modal-cobrar-ingreso');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalCobrarIngreso() {
+      const modal = document.getElementById('modal-cobrar-ingreso');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmarCobroIngreso(e) {
+      e.preventDefault();
+      const payload = {
+        tipoIngreso: document.getElementById('cob-tipo').value,
+        registroId: document.getElementById('cob-id').value,
+        quincena: document.getElementById('cob-quincena').value,
+        montoCobrado: Math.max(0, Number(document.getElementById('cob-monto').value) || 0),
+        usuario: usuarioActual.usuario
+      };
+      cerrarModalCobrarIngreso();
+      setLoader(true, 'Pasando ingreso a tu balance en mano...');
+      llamarBackend("cobrarIngresoPendiente", payload)
+        .then(res => {
+          estado = typeof res === "string" ? JSON.parse(res) : res;
+          renderizarTodo();
+          setLoader(false);
+        })
+        .catch(err => { setLoader(false); alert(err.message); });
+    }
+
+    function renderizarPagosPorRecibir(m) {
+      const cont = document.getElementById('lista-por-recibir');
+      if (!cont) return;
+
+      const items = [];
+      if (m.baseQ > 0) {
+        items.push({
+          tipo: 'BASE_Q',
+          id: '',
+          titulo: `Sueldo Base (${quincenaActiva})`,
+          subtitulo: 'Por cobrar al llegar pago',
+          monto: m.baseQ
+        });
+      }
+      (m.ventasQ || []).forEach(c => {
+        items.push({
+          tipo: 'COMISION',
+          id: c.id,
+          titulo: c.detalle || 'Comisión / Extra',
+          subtitulo: `${formatearFechaVisible(c.fecha)} · Pendiente por cobrar`,
+          monto: Number(c.comision) || 0
+        });
+      });
+
+      if (!items.length) {
+        cont.innerHTML = '<p class="text-xs text-zinc-500 py-2">No tienes pagos pendientes por recibir en esta quincena.</p>';
+        return;
+      }
+
+      cont.innerHTML = items.map(it => {
+        const safeTitulo = String(it.titulo).replace(/'/g, "\\'");
+        return `
+          <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">${it.titulo}</p>
+              <p class="text-xs text-zinc-500 truncate">${it.subtitulo}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0 tabular">
+              <span class="text-sm font-bold text-indigo-500">${fmtMonto('$' + it.monto.toFixed(2))}</span>
+              <button type="button" onclick="abrirModalCobrarIngreso('${it.tipo}', '${it.id}', '${safeTitulo}', ${it.monto}, '${quincenaActiva}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Cobrar / Editar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function obtenerConfigMeta() {
       const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
       const clave = `meta_ingresos_cfg_${usr}`;
@@ -1303,6 +1774,18 @@
           imprevistoPct: Math.max(0, Number(imprevistoPct) || 0)
         }));
       } catch (e) {}
+    }
+
+    let editandoMeta = false;
+    function toggleModoEditarMeta() {
+      editandoMeta = !editandoMeta;
+      const mBox = document.getElementById('meta-mercado-edit-box');
+      const pBox = document.getElementById('meta-pct-edit-box');
+      const lbl = document.getElementById('txt-editar-meta');
+      if (mBox) mBox.classList.toggle('hidden', !editandoMeta);
+      if (pBox) pBox.classList.toggle('hidden', !editandoMeta);
+      if (lbl) lbl.innerText = editandoMeta ? 'Listo' : 'Editar';
+      actualizarMetaIngresosUI();
     }
 
     function sincronizarInputsMetaDesdeStorage() {
@@ -1331,6 +1814,11 @@
       const mercadoQ = Math.max(0, Number(inpMercado.value) || 0);
       const pct = Math.max(0, Number(inpPct.value) || 0);
       guardarConfigMeta(mercadoQ, pct);
+
+      const mVista = document.getElementById('meta-mercado-vista');
+      const pVista = document.getElementById('meta-pct-vista');
+      if (mVista) mVista.innerText = fmtMonto('$' + mercadoQ.toFixed(2));
+      if (pVista) pVista.innerText = montosOcultos ? '****' : `${pct}%`;
 
       const m = calcularMetricasQuincena();
       const fijosQ = m.totalFijosGlobal;
@@ -1389,13 +1877,15 @@
       const box = document.getElementById('meta-ia-respuesta');
       if (!box || !usuarioActual) return;
       const cfg = obtenerConfigMeta();
+      const urgentes = obtenerUrgentes();
       box.classList.remove('hidden');
       box.innerHTML = '<span class="text-sky-500">Analizando tus gastos fijos, ingresos actuales, deudas y porcentaje de imprevisto con IA...</span>';
 
       llamarBackend("generarPlanIA", {
         quincena: quincenaActiva,
         usuario: usuarioActual.usuario,
-        metaCfg: cfg
+        metaCfg: cfg,
+        urgentes
       }, 35000).then(data => {
         const parsed = typeof data === "string" ? JSON.parse(data) : data;
         if (parsed.error) {
@@ -1603,14 +2093,13 @@
         usuario: usuarioActual ? usuarioActual.usuario : 'invitado',
         quincena_activa: quincenaActiva,
         resumen_quincena: {
-          tengo_hoy: m.saldoHoy,
+          balance_en_mano: m.saldoHoy,
           por_cobrar: m.porCobrarQ,
-          balance_total: m.balanceUnificado,
           gastos_quincena: m.sumGastosTotal,
           gastos_fijos_total: m.totalFijosGlobal,
-          holgura_estimada: m.holguraEstimada,
           deuda_global: m.deudaGlobal
         },
+        compromisos_urgentes: obtenerUrgentes(),
         plan_apartados: obtenerPlanGrupos(),
         datos: estado
       };
@@ -1671,7 +2160,7 @@
         .filter(g => g.estado_pago === 'POR_PAGAR')
         .reduce((a, b) => a + (Number(b.monto_usd) || 0), 0);
 
-      const balanceUnificado = saldoHoy + porCobrarQ;
+      const balanceUnificado = saldoHoy;
       const holguraEstimada = balanceUnificado - gastosPendientesPago;
       const deudaGlobal = (estado.deudas || []).reduce((a, d) => a + Math.max(0, (Number(d.total) || 0) - (Number(d.abonado) || 0)), 0);
 
@@ -1695,10 +2184,10 @@
       if (box) {
         box.innerHTML = `
           <p class="font-semibold text-sm text-emerald-500">Resumen de ${quincenaActiva}</p>
-          <p>Tengo Hoy: <strong>${fmtMonto('$' + m.saldoHoy.toFixed(2))}</strong></p>
+          <p>Balance en Mano: <strong>${fmtMonto('$' + m.saldoHoy.toFixed(2))}</strong></p>
           <p>Por Cobrar: <strong>${fmtMonto('$' + m.porCobrarQ.toFixed(2))}</strong></p>
-          <p>Balance Total: <strong>${fmtMonto('$' + m.balanceUnificado.toFixed(2))}</strong></p>
-          <p>Gastos Fijos: <strong>${fmtMonto('$' + m.totalFijosGlobal.toFixed(2))}</strong></p>
+          <p>Gastos ${quincenaActiva}: <strong>${fmtMonto('$' + m.sumGastosTotal.toFixed(2))}</strong></p>
+          <p>Deuda Global: <strong>${fmtMonto('$' + m.deudaGlobal.toFixed(2))}</strong></p>
           <p>Plan IA: <strong>${hechosPasos}/${totalPasos}</strong> pasos marcados</p>
         `;
       }
@@ -1733,13 +2222,11 @@
       });
 
       const texto = montosOcultos
-        ? `Resumen ${quincenaActiva} (Montos ocultos)\nTengo Hoy: ****\nPor Cobrar: ****\nBalance Total: ****\nGastos Fijos: ****\nDeuda Global: ****\nPlan IA: ${hechosPasos}/${totalPasos} hechos`
+        ? `Resumen ${quincenaActiva} (Montos ocultos)\nBalance en Mano: ****\nPor Cobrar: ****\nGastos: ****\nDeuda Global: ****\nPlan IA: ${hechosPasos}/${totalPasos} hechos`
         : [
             `Resumen ${quincenaActiva}`,
-            `Tengo Hoy: $${m.saldoHoy.toFixed(2)}`,
+            `Balance en Mano: $${m.saldoHoy.toFixed(2)}`,
             `Por Cobrar: $${m.porCobrarQ.toFixed(2)} (Base $${m.baseQ.toFixed(2)} + Extras $${m.sumCom.toFixed(2)})`,
-            `Balance Total: $${m.balanceUnificado.toFixed(2)}`,
-            `Gastos Fijos: $${m.totalFijosGlobal.toFixed(2)}`,
             `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)}`,
             `Deuda Global: $${m.deudaGlobal.toFixed(2)}`,
             `Plan IA: ${hechosPasos}/${totalPasos} hechos`
@@ -1770,25 +2257,32 @@
     function obtenerPlanGrupos() {
       const remotos = quincenaActiva === 'Q2' ? estado.plan_q2 : estado.plan_q1;
       if (Array.isArray(remotos)) {
-        const normalizados = remotos.map(g => ({ ...g, abierto: false }));
+        const normalizados = remotos
+          .filter(g => !/^diagnostico\s+de\s+ingreso\s+meta\b/i.test(String(g.titulo || '').trim()))
+          .map(g => ({ ...g, abierto: false }));
         try { localStorage.setItem(getPlanKey(), JSON.stringify(normalizados)); } catch (e) {}
         return normalizados;
       }
       try {
         const raw = localStorage.getItem(getPlanKey());
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr.map(g => ({ ...g, abierto: false })) : [];
+        return Array.isArray(arr)
+          ? arr.filter(g => !/^diagnostico\s+de\s+ingreso\s+meta\b/i.test(String(g.titulo || '').trim())).map(g => ({ ...g, abierto: false }))
+          : [];
       } catch (e) {
         return [];
       }
     }
 
     function guardarPlanGrupos(grupos) {
-      if (quincenaActiva === 'Q2') estado.plan_q2 = grupos;
-      else estado.plan_q1 = grupos;
+      const limpios = Array.isArray(grupos)
+        ? grupos.filter(g => !/^diagnostico\s+de\s+ingreso\s+meta\b/i.test(String(g.titulo || '').trim()))
+        : [];
+      if (quincenaActiva === 'Q2') estado.plan_q2 = limpios;
+      else estado.plan_q1 = limpios;
 
       try {
-        localStorage.setItem(getPlanKey(), JSON.stringify(grupos));
+        localStorage.setItem(getPlanKey(), JSON.stringify(limpios));
       } catch (e) {}
       renderizarPlanDashboard();
 
@@ -1796,7 +2290,7 @@
         llamarBackend("guardarPlanDashboard", {
           usuario: usuarioActual.usuario,
           quincena: quincenaActiva,
-          grupos: grupos
+          grupos: limpios
         }).then(res => {
           const parsed = typeof res === "string" ? JSON.parse(res) : res;
           if (parsed && parsed.config) {
@@ -1836,10 +2330,17 @@
 
       const grupos = [];
       let grupoActual = null;
+      let omitirDiagnostico = false;
 
       lineas.forEach((linea, idx) => {
         if (esEncabezadoApartado(linea)) {
           const tituloLimpio = linea.replace(/:\s*$/, '').trim();
+          if (/^diagnostico\s+de\s+ingreso\s+meta\b/i.test(tituloLimpio)) {
+            omitirDiagnostico = true;
+            grupoActual = null;
+            return;
+          }
+          omitirDiagnostico = false;
           grupoActual = {
             id: `grp_${Date.now()}_${idx}`,
             titulo: tituloLimpio,
@@ -1848,6 +2349,7 @@
           };
           grupos.push(grupoActual);
         } else {
+          if (omitirDiagnostico) return;
           const itemLimpio = linea.replace(/^\d+[.)]\s*/, '').trim();
           if (!grupoActual) {
             grupoActual = {
@@ -2121,6 +2623,7 @@
       document.getElementById('db-fecha').value = hoy;
       document.getElementById('su-fecha').value = hoy;
       document.getElementById('pd-fecha').value = hoy;
+      document.getElementById('urg-fecha').value = hoy;
       detectarDispositivo();
       actualizarIconoOjo();
       sincronizarInputsMetaDesdeStorage();
@@ -2200,6 +2703,7 @@
       detectarDispositivo();
       sincronizarInputsMetaDesdeStorage();
       renderizarPlanDashboard();
+      renderizarUrgentes();
       cargarDatos();
     }
 
@@ -2332,7 +2836,7 @@
 
     function editarSaldoHoy() {
       const actual = getSaldoQuincenaActual();
-      const nuevo = prompt('¿Cuánto dinero tienes hoy en ' + quincenaActiva + ' ($ USD)?', actual);
+      const nuevo = prompt('¿Cuánto dinero tienes en mano en ' + quincenaActiva + ' ($ USD)?', actual);
       if (nuevo === null || nuevo.trim() === '' || isNaN(nuevo)) return;
       setLoader(true, 'Guardando saldo de ' + quincenaActiva + '...');
       llamarBackend("actualizarSaldoQuincena", { nuevoSaldo: Number(nuevo), quincena: quincenaActiva, usuario: usuarioActual.usuario })
@@ -2482,7 +2986,7 @@
         chartResumen = new Chart(canvasRes, {
           type: 'doughnut',
           data: {
-            labels: ['Tengo Hoy', 'Por Cobrar', 'Gastos ' + quincenaActiva],
+            labels: ['Balance en Mano', 'Por Cobrar', 'Gastos ' + quincenaActiva],
             datasets: [{
               data: [Math.max(0, m.saldoHoy), Math.max(0, m.porCobrarQ), Math.max(0, m.sumGastosTotal)],
               backgroundColor: ['#10b981', '#6366f1', '#f43f5e'],
@@ -2543,6 +3047,8 @@
       const m = calcularMetricasQuincena();
 
       renderizarNotificacionesSuscripciones();
+      renderizarPagosPorRecibir(m);
+      renderizarUrgentes();
 
       document.getElementById('input-salario').value = m.sal;
       document.getElementById('input-tasa').value = tBin;
@@ -2573,35 +3079,9 @@
       document.getElementById('card-tengo-hoy-bs').innerText = montosOcultos
         ? '≈ **** Bs (Binance)'
         : `≈ ${(m.saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
-      document.getElementById('card-ingreso').innerText = fmtMonto('$' + m.porCobrarQ.toFixed(2));
-      document.getElementById('card-desglose-ingreso').innerText = montosOcultos
-        ? 'Base **** + **** extras'
-        : `Base $${m.baseQ.toFixed(2)} + $${m.sumCom.toFixed(2)} extras`;
-      document.getElementById('card-libre').innerText = fmtMonto('$' + m.balanceUnificado.toFixed(2));
-      document.getElementById('card-desglose-gastos').innerText = montosOcultos
-        ? `Gastos ${quincenaActiva}: ****`
-        : `Gastos ${quincenaActiva}: $${m.sumGastosTotal.toFixed(2)}`;
       document.getElementById('card-deudas').innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
-
-      const liqDot = document.getElementById('liquidez-dot');
-      const liqTxt = document.getElementById('liquidez-texto');
-      const fijosAviso = document.getElementById('fijos-vs-balance-aviso');
-      if (liqDot && liqTxt) {
-        if (montosOcultos) {
-          liqDot.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400 shrink-0';
-          liqTxt.innerText = `Holgura tras gastos por pagar de ${quincenaActiva}: ****`;
-        } else {
-          liqDot.className = m.holguraEstimada >= 0
-            ? 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0'
-            : 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
-          liqTxt.innerText = `Holgura tras $${m.gastosPendientesPago.toFixed(2)} por pagar en ${quincenaActiva}: $${m.holguraEstimada.toFixed(2)}`;
-        }
-      }
-      if (fijosAviso) {
-        fijosAviso.innerText = montosOcultos
-          ? 'Fijos: **** · No restados del Balance'
-          : `Fijos: $${m.totalFijosGlobal.toFixed(2)} vs. Balance $${m.balanceUnificado.toFixed(2)} (no descontados)`;
-      }
+      const cardGastosQ = document.getElementById('card-gastos-q');
+      if (cardGastosQ) cardGastosQ.innerText = fmtMonto('$' + m.sumGastosTotal.toFixed(2));
 
       const chTotalEl = document.getElementById('ch-total-quincena');
       if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + m.sumCom.toFixed(2));
@@ -3105,8 +3585,9 @@
     function pedirPlanIA() {
       const box = document.getElementById('resultado-ia');
       const cfg = obtenerConfigMeta();
+      const urgentes = obtenerUrgentes();
       box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
-      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario, metaCfg: cfg }, 35000)
+      llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario, metaCfg: cfg, urgentes }, 35000)
         .then(data => {
           const parsed = typeof data === "string" ? JSON.parse(data) : data;
           if (parsed.error) {
