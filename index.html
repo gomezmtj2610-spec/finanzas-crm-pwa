@@ -2553,7 +2553,8 @@
       const sal = Number(estado.config.salario_mensual) || 0;
       const saldoHoy = getSaldoQuincenaActual();
       const tBin = Number(estado.config.tasa_binance) || 1;
-      const baseQ = sal / 2;
+      const baseYaCobrada = quincenaActiva === 'Q2' ? !!estado.base_cobrado_q2 : !!estado.base_cobrado_q1;
+      const baseQ = baseYaCobrada ? 0 : (sal / 2);
       const ventasQ = (estado.chatter || []).filter(c => c.quincena === quincenaActiva);
       const sumCom = ventasQ.reduce((a, b) => a + (Number(b.comision) || 0), 0);
       const porCobrarQ = baseQ + sumCom;
@@ -2727,6 +2728,10 @@
             estado = typeof r === "string" ? JSON.parse(r) : r;
           }
         }
+
+        // 5. Resetear Sueldo Base cobrado en qOrig para el próximo mes
+        const rBase = await llamarBackend("marcarBaseCobrado", { quincena: qOrig, cobrado: false, usuario: usuarioActual.usuario }).catch(() => null);
+        if (rBase) estado = typeof rBase === "string" ? JSON.parse(rBase) : rBase;
 
         guardarCacheEstado(estado);
         cambiarQuincena(qDest);

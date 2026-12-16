@@ -1,4 +1,4 @@
-const CACHE_NAME = "finanzas-crm-v11";
+const CACHE_NAME = "finanzas-crm-v12";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
