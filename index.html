@@ -216,12 +216,7 @@
             <span class="nav-label truncate">Planificador IA</span>
           </button>
 
-          <p class="nav-label px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">CRM & Sistema</p>
-
-          <button type="button" data-nav-sec="pendientes" onclick="navegar('pendientes', 'CRM · Google Tasks')" title="CRM Personal (Google Tasks)" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-violet-600 dark:text-violet-400 hover:bg-violet-500/10 font-semibold transition">
-            <span class="nav-icon-wrap flex items-center justify-center shrink-0"><i data-lucide="check-square" class="nav-icon w-4 h-4 text-violet-500"></i></span>
-            <span class="nav-label truncate">CRM · Google Tasks</span>
-          </button>
+          <p class="nav-label px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Sistema</p>
 
           <button type="button" data-nav-sec="usuarios" id="menu-item-usuarios" onclick="navegar('usuarios', 'Usuarios y Acceso')" title="Usuarios y Acceso" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900 font-medium transition">
             <span class="nav-icon-wrap flex items-center justify-center shrink-0"><i data-lucide="users" class="nav-icon w-4 h-4 text-sky-500"></i></span>
@@ -448,6 +443,21 @@
                 </div>
               </div>
 
+              <!-- EVOLUCIÓN DE QUINCENAS (HISTORIAL) -->
+              <div id="dash-historial-card" class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Evolución de Quincenas</h3>
+                    <p class="text-[11px] text-zinc-500">Comparativa de ingresos vs. gastos (quincenas cerradas + actual)</p>
+                  </div>
+                  <span id="dash-hist-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular">Actual</span>
+                </div>
+                <div class="h-52 relative flex items-center justify-center">
+                  <canvas id="chart-historial"></canvas>
+                  <p id="chart-hist-empty" class="hidden text-xs text-zinc-500 absolute">Al cerrar quincenas verás tu historial aquí.</p>
+                </div>
+              </div>
+
               <!-- ACTIVIDAD RECIENTE Y DEUDAS -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
@@ -532,6 +542,18 @@
                 <div id="dash-radar-pagos" class="space-y-2 text-xs">
                   <p class="text-zinc-500 py-2">Sin pagos próximos urgentes.</p>
                 </div>
+              </div>
+
+              <!-- PRESUPUESTO POR CATEGORÍA (TOPES CON ALERTAS) -->
+              <div id="dash-presupuestos-card" class="bg-white dark:bg-zinc-900/50 border border-amber-500/25 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="p-1.5 rounded-xl bg-amber-500/15 text-amber-500"><i data-lucide="gauge" class="w-4 h-4"></i></span>
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Presupuestos (<span class="q-label">Q1</span>)</h3>
+                  </div>
+                  <button type="button" onclick="abrirModalPresupuestos()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Topes</button>
+                </div>
+                <div id="dash-presupuestos-lista" class="space-y-2.5 text-xs"></div>
               </div>
 
               <!-- META QUINCENAL Y MENSUAL DE INGRESOS -->
@@ -1072,11 +1094,20 @@
       </main>
     </div>
 
+    <!-- BOTÓN FLOTANTE MÓVIL (+ REGISTRO RÁPIDO) -->
+    <button type="button" id="mobile-fab" onclick="abrirModalRapido('gasto')" title="Registro rápido" class="sm:hidden fixed bottom-20 right-4 z-40 w-13 h-13 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl shadow-emerald-600/30 flex items-center justify-center transition active:scale-95">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+
     <!-- BARRA INFERIOR NATIVA MÓVIL -->
     <nav id="mobile-bottom-nav" class="hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-t border-zinc-200 dark:border-zinc-800 z-30 grid-cols-5 items-center px-1 text-[11px] font-medium">
       <button type="button" onclick="navegar('dashboard', 'Panel Financiero')" id="mob-tab-dashboard" class="mob-tab flex flex-col items-center justify-center gap-1 py-1 text-emerald-500">
         <i data-lucide="layout-grid" class="w-5 h-5"></i>
-        <span>Finanzas</span>
+        <span>Inicio</span>
+      </button>
+      <button type="button" onclick="navegar('chatter', 'Ingresos y Extras')" id="mob-tab-chatter" class="mob-tab flex flex-col items-center justify-center gap-1 py-1 text-zinc-500">
+        <i data-lucide="coins" class="w-5 h-5"></i>
+        <span>Ingresos</span>
       </button>
       <button type="button" onclick="navegar('gastos', 'Control de Gastos', 'TODOS')" id="mob-tab-gastos" class="mob-tab flex flex-col items-center justify-center gap-1 py-1 text-zinc-500">
         <i data-lucide="receipt" class="w-5 h-5"></i>
@@ -1089,10 +1120,6 @@
       <button type="button" onclick="navegar('ia', 'Planificador IA')" id="mob-tab-ia" class="mob-tab flex flex-col items-center justify-center gap-1 py-1 text-zinc-500">
         <i data-lucide="sparkles" class="w-5 h-5"></i>
         <span>Plan IA</span>
-      </button>
-      <button type="button" onclick="navegar('pendientes', 'CRM · Google Tasks')" id="mob-tab-pendientes" class="mob-tab flex flex-col items-center justify-center gap-1 py-1 text-zinc-500">
-        <i data-lucide="check-square" class="w-5 h-5"></i>
-        <span>CRM Tasks</span>
       </button>
     </nav>
   </div>
@@ -1511,6 +1538,24 @@
     </div>
   </div>
 
+  <!-- MODAL PRESUPUESTOS POR CATEGORÍA -->
+  <div id="modal-presupuestos" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)cerrarModalPresupuestos()">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="p-1.5 rounded-xl bg-amber-500/15 text-amber-500"><i data-lucide="gauge" class="w-4 h-4"></i></span>
+          <h3 class="text-base font-semibold">Topes de Presupuesto ($ / Quincena)</h3>
+        </div>
+        <button type="button" onclick="cerrarModalPresupuestos()" class="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-zinc-500">Define límites opcionales por categoría (deja 0 si no quieres tope en esa categoría).</p>
+      <form onsubmit="guardarModalPresupuestos(event)" class="space-y-2.5 text-xs">
+        <div id="presupuestos-inputs" class="space-y-2"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold mt-2 transition">Guardar Presupuestos</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL CONVERTIDOR RÁPIDO $ ↔ BS -->
   <div id="modal-convertidor" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4" onclick="if(event.target===this)cerrarModalConvertidor()">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
@@ -1728,6 +1773,10 @@
 
     function obtenerUrgentes() {
       const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      if (typeof estado !== 'undefined' && Array.isArray(estado.urgentes)) {
+        try { localStorage.setItem(`urgentes_imprevistos_${usr}`, JSON.stringify(estado.urgentes)); } catch (e) {}
+        return estado.urgentes;
+      }
       try {
         const raw = localStorage.getItem(`urgentes_imprevistos_${usr}`);
         const arr = raw ? JSON.parse(raw) : [];
@@ -1739,10 +1788,16 @@
 
     function guardarUrgentes(lista) {
       const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      const limpia = Array.isArray(lista) ? lista : [];
+      if (typeof estado !== 'undefined') estado.urgentes = limpia;
       try {
-        localStorage.setItem(`urgentes_imprevistos_${usr}`, JSON.stringify(lista));
+        localStorage.setItem(`urgentes_imprevistos_${usr}`, JSON.stringify(limpia));
       } catch (e) {}
       renderizarUrgentes();
+      if (typeof renderizarRadarPagos === 'function') renderizarRadarPagos();
+      if (usuarioActual && usuarioActual.usuario) {
+        llamarBackend("guardarUrgentes", { lista: limpia, usuario: usuarioActual.usuario }).catch(() => {});
+      }
     }
 
     function submitUrgente(e) {
@@ -2575,10 +2630,29 @@
       setLoader(true, `Cerrando ${qOrig} y migrando a ${qDest}...`);
 
       try {
-        // 0. Guardar respaldo local de seguridad antes de cerrar
+        // 0. Guardar respaldo local de seguridad y registrar en Historial de Google Sheets
         const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+        const mCierre = calcularMetricasQuincena();
+        const hoyIso = new Date().toISOString().split('T')[0];
         try {
-          localStorage.setItem(`respaldo_cierre_${usr}_${qOrig}_${new Date().toISOString().split('T')[0]}`, JSON.stringify(estado));
+          localStorage.setItem(`respaldo_cierre_${usr}_${qOrig}_${hoyIso}`, JSON.stringify(estado));
+        } catch (e) {}
+        try {
+          const mesesCortos = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+          const dHoy = new Date();
+          const etq = `${qOrig} ${mesesCortos[dHoy.getMonth()]}`;
+          await llamarBackend("registrarHistorialQuincena", {
+            data: {
+              fecha_cierre: hoyIso,
+              quincena: qOrig,
+              etiqueta: etq,
+              ingresos: Number(((mCierre.sal || 0) / 2 + (mCierre.sumCom || 0)).toFixed(2)),
+              gastos: Number((mCierre.sumGastosTotal || 0).toFixed(2)),
+              saldo_final: Number((saldoOrig || 0).toFixed(2)),
+              deuda_global: Number((mCierre.deudaGlobal || 0).toFixed(2))
+            },
+            usuario: usuarioActual.usuario
+          });
         } catch (e) {}
 
         // 1. Trasladar Balance en Mano a qDest y dejar qOrig en $0.00
@@ -3674,6 +3748,8 @@
 
       renderizarHeroSalud(m);
       renderizarRadarPagos();
+      renderizarPresupuestos(m);
+      renderizarGraficoHistorial(m);
 
       const chTotalEl = document.getElementById('ch-total-quincena');
       if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + m.sumCom.toFixed(2));
@@ -4481,6 +4557,163 @@
       document.getElementById('conv-res-bcv').innerText = fmtBs(usd * tBcv);
       document.getElementById('conv-res-eur').innerText = fmtBs(usd * tEur);
       document.getElementById('conv-res-bin').innerText = fmtBs(usd * tBin);
+    }
+
+    /* ===== PRESUPUESTOS POR CATEGORÍA ===== */
+    const CATEGORIAS_PRESUPUESTO = [
+      'Mercado / Comida',
+      'Transporte / Delivery',
+      'Personal / Ocio',
+      'Internet / Servicios',
+      'Salud / Farmacia',
+      'Herramientas / Trabajo',
+      'Mascota',
+      'Imprevistos'
+    ];
+
+    function obtenerPresupuestos() {
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      if (typeof estado !== 'undefined' && estado.presupuestos && Object.keys(estado.presupuestos).length) {
+        try { localStorage.setItem(`presupuestos_cat_${usr}`, JSON.stringify(estado.presupuestos)); } catch (e) {}
+        return estado.presupuestos;
+      }
+      try {
+        const raw = localStorage.getItem(`presupuestos_cat_${usr}`);
+        return raw ? JSON.parse(raw) : { 'Mercado / Comida': 200, 'Transporte / Delivery': 40, 'Personal / Ocio': 30 };
+      } catch (e) {
+        return { 'Mercado / Comida': 200, 'Transporte / Delivery': 40, 'Personal / Ocio': 30 };
+      }
+    }
+
+    function renderizarPresupuestos(m) {
+      const cont = document.getElementById('dash-presupuestos-lista');
+      if (!cont) return;
+      const topes = obtenerPresupuestos();
+      const activos = Object.entries(topes).filter(([_, lim]) => Number(lim) > 0);
+      if (!activos.length) {
+        cont.innerHTML = '<p class="text-zinc-500 py-1">Sin topes definidos. Toca <strong>Topes</strong> para fijar límites.</p>';
+        return;
+      }
+      const gastadoPorCat = {};
+      (m.gastosQ || []).forEach(g => {
+        gastadoPorCat[g.categoria] = (gastadoPorCat[g.categoria] || 0) + (Number(g.monto_usd) || 0);
+      });
+
+      cont.innerHTML = activos.map(([cat, lim]) => {
+        const limite = Number(lim) || 1;
+        const usado = gastadoPorCat[cat] || 0;
+        const pct = Math.min(100, Math.round((usado / limite) * 100));
+        const realPct = Math.round((usado / limite) * 100);
+        const colorBar = realPct >= 100 ? 'bg-rose-500' : realPct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
+        const colorTxt = realPct >= 100 ? 'text-rose-500 font-bold' : realPct >= 75 ? 'text-amber-500 font-semibold' : 'text-zinc-500';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 tabular">
+              <span class="font-medium truncate">${cat}</span>
+              <span class="${colorTxt} shrink-0">${fmtMonto('$' + usado.toFixed(0))} / ${fmtMonto('$' + limite.toFixed(0))} (${realPct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div class="h-full rounded-full ${colorBar} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function abrirModalPresupuestos() {
+      const m = document.getElementById('modal-presupuestos');
+      const wrap = document.getElementById('presupuestos-inputs');
+      if (!m || !wrap) return;
+      const topes = obtenerPresupuestos();
+      wrap.innerHTML = CATEGORIAS_PRESUPUESTO.map(cat => `
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-zinc-600 dark:text-zinc-300 font-medium truncate">${cat}</label>
+          <input type="number" step="1" min="0" data-pres-cat="${cat}" value="${Number(topes[cat]) || 0}" class="w-24 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 text-right font-semibold tabular outline-none focus:border-emerald-500">
+        </div>
+      `).join('');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function cerrarModalPresupuestos() {
+      const m = document.getElementById('modal-presupuestos');
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function guardarModalPresupuestos(e) {
+      e.preventDefault();
+      const nuevos = {};
+      document.querySelectorAll('#presupuestos-inputs input[data-pres-cat]').forEach(inp => {
+        const val = Number(inp.value) || 0;
+        if (val > 0) nuevos[inp.getAttribute('data-pres-cat')] = val;
+      });
+      const usr = (usuarioActual && usuarioActual.usuario) ? usuarioActual.usuario : 'default';
+      if (typeof estado !== 'undefined') estado.presupuestos = nuevos;
+      try { localStorage.setItem(`presupuestos_cat_${usr}`, JSON.stringify(nuevos)); } catch (err) {}
+      cerrarModalPresupuestos();
+      renderizarTodo();
+      mostrarToast('Presupuestos actualizados.', 'ok');
+      if (usuarioActual && usuarioActual.usuario) {
+        llamarBackend("guardarPresupuestos", { presupuestos: nuevos, usuario: usuarioActual.usuario }).catch(() => {});
+      }
+    }
+
+    /* ===== GRÁFICA DE EVOLUCIÓN DE QUINCENAS (HISTORIAL) ===== */
+    let chartHistorial = null;
+    function renderizarGraficoHistorial(m) {
+      const canvas = document.getElementById('chart-historial');
+      const empty = document.getElementById('chart-hist-empty');
+      const badge = document.getElementById('dash-hist-badge');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const hist = Array.isArray(estado.historial) ? estado.historial.slice(-5) : [];
+      const ingresoActual = Number(((m.sal || 0) / 2 + (m.sumCom || 0)).toFixed(2));
+      const gastoActual = Number((m.sumGastosTotal || 0).toFixed(2));
+
+      const labels = hist.map(h => h.etiqueta || h.quincena || 'Q');
+      const dataIng = hist.map(h => Number(h.ingresos) || 0);
+      const dataGas = hist.map(h => Number(h.gastos) || 0);
+
+      labels.push(`${quincenaActiva} (Actual)`);
+      dataIng.push(ingresoActual);
+      dataGas.push(gastoActual);
+
+      if (badge) badge.innerText = hist.length ? `${hist.length} cerradas + actual` : 'En curso';
+      if (chartHistorial) chartHistorial.destroy();
+
+      if (montosOcultos) {
+        if (empty) { empty.innerText = 'Montos ocultos (toca el ojito para mostrar).'; empty.classList.remove('hidden'); }
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      const esOscuro = document.documentElement.classList.contains('dark');
+      const colorTexto = esOscuro ? '#a1a1aa' : '#52525b';
+      const gridColor = esOscuro ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+      chartHistorial = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Ingresos', data: dataIng, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 28 },
+            { label: 'Gastos', data: dataGas, backgroundColor: '#f43f5e', borderRadius: 6, maxBarThickness: 28 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: colorTexto, boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: colorTexto, font: { size: 11 } }, grid: { display: false } },
+            y: { ticks: { color: colorTexto, font: { size: 11 }, callback: v => '$' + v }, grid: { color: gridColor } }
+          }
+        }
+      });
     }
   </script>
 </body>

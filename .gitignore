@@ -1,3 +1,6 @@
 backup_original_e4e068f/
 backup_v1_optimizado/
 restaurar_original.ps1
+apps_script_backend/
+.clasp.json
+.clasprc.json
