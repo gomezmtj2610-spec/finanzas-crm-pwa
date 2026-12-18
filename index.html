@@ -16,51 +16,123 @@
   <script>tailwind.config = { darkMode: 'class' };</script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    html { font-size: 16px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+    :root {
+      --bg-canvas: #f7f8fa;
+      --surface-card: #ffffff;
+      --surface-subtle: #f3f4f6;
+      --border-hairline: rgba(15, 23, 42, 0.07);
+      --border-hover: rgba(15, 23, 42, 0.14);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 28px -18px rgba(15, 23, 42, 0.12);
+    }
+    html.dark {
+      --bg-canvas: #070709;
+      --surface-card: rgba(17, 17, 21, 0.82);
+      --surface-subtle: rgba(24, 24, 29, 0.72);
+      --border-hairline: rgba(255, 255, 255, 0.068);
+      --border-hover: rgba(255, 255, 255, 0.14);
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 36px -22px rgba(0, 0, 0, 0.75);
+    }
+
+    html { font-size: 15.5px; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-canvas) !important;
+    }
+    html.dark body {
+      background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.065), transparent 65%);
+      background-attachment: fixed;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
     .tabular { font-variant-numeric: tabular-nums; }
     details.plan-group > summary { list-style: none; cursor: pointer; }
     details.plan-group > summary::-webkit-details-marker { display: none; }
     details.plan-group[open] .plan-chev { transform: rotate(180deg); }
 
+    /* Superficie minimalista elegante */
+    .lux-card {
+      background: var(--surface-card) !important;
+      border: 1px solid var(--border-hairline) !important;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lux-card-interactive:hover {
+      border-color: var(--border-hover) !important;
+      transform: translateY(-1px);
+    }
+    .lux-hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-card) !important;
+      border: 1px solid var(--border-hairline) !important;
+      box-shadow: var(--shadow-card);
+    }
+    .lux-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 92% 8%, rgba(16, 185, 129, 0.12), transparent 48%);
+    }
+    .lux-pill {
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      transition: all 0.18s ease;
+    }
+    .lux-pill:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
     /* Transiciones suaves de vistas y micro-interacciones */
     @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .tab-sec:not(.hidden) { animation: viewFadeIn 0.18s ease-out; }
-    button:active:not(:disabled) { transform: scale(0.985); }
+    .tab-sec:not(.hidden) { animation: viewFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    button:active:not(:disabled) { transform: scale(0.98); }
 
     /* Fondo sutil para pantalla de login */
     #auth-screen {
-      background-image: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), transparent 55%);
+      background-image: radial-gradient(circle at 50% 12%, rgba(16, 185, 129, 0.1), transparent 52%);
     }
 
-    /* Estado activo en el menú lateral */
+    /* Estado activo minimalista en el menú lateral */
     .nav-item-active {
-      background-color: rgba(16, 185, 129, 0.12) !important;
-      color: #059669 !important;
+      background-color: rgba(15, 23, 42, 0.06) !important;
+      color: #09090b !important;
       font-weight: 600 !important;
     }
     .dark .nav-item-active {
-      background-color: rgba(16, 185, 129, 0.14) !important;
-      color: #34d399 !important;
+      background-color: rgba(255, 255, 255, 0.075) !important;
+      color: #ffffff !important;
     }
 
-    /* Scrollbars discretos */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    /* Inputs más limpios */
+    input:focus, select:focus, textarea:focus {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    /* Scrollbars ultra-discretos */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(113, 113, 122, 0.55); }
+    ::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(113, 113, 122, 0.45); }
 
     /* Animación de notificaciones toast */
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(10px) scale(0.96); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .toast-enter { animation: toastIn 0.2s ease-out forwards; }
+    .toast-enter { animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   </style>
 </head>
 <body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-150">
@@ -77,13 +149,13 @@
       </button>
     </div>
 
-    <div class="w-full max-w-md bg-white dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-xl space-y-5">
-      <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
-          <i data-lucide="wallet" class="w-6 h-6"></i>
+    <div class="lux-card w-full max-w-sm rounded-3xl p-7 space-y-6">
+      <div class="text-center space-y-2.5">
+        <div class="w-11 h-11 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center mx-auto shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
         </div>
-        <h1 class="text-xl font-semibold tracking-tight">Control Financiero & CRM</h1>
-        <p class="text-sm text-zinc-500">Ingresa tu usuario y contraseña de acceso</p>
+        <h1 class="text-xl font-bold tracking-tight">Finanzas & CRM</h1>
+        <p class="text-xs text-zinc-500">Acceso personal a tu panel financiero</p>
       </div>
 
       <div id="login-form" class="space-y-4 text-sm">
@@ -120,7 +192,7 @@
   <div id="app-shell" class="hidden min-h-screen flex-row">
 
     <!-- SIDEBAR IZQUIERDO (PC) -->
-    <aside id="sidebar" class="hidden sticky top-0 left-0 h-screen z-40 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800/80 flex-col justify-between transition-all duration-200 w-64 shrink-0">
+    <aside id="sidebar" class="hidden sticky top-0 left-0 h-screen z-40 bg-white/80 dark:bg-[#0b0b0f]/90 backdrop-blur-xl border-r border-zinc-200/70 dark:border-white/[0.06] flex-col justify-between transition-all duration-200 w-60 shrink-0">
       <div class="flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
         <div class="h-16 px-3.5 border-b border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between shrink-0">
           <div id="sidebar-brand" class="flex items-center gap-2.5 overflow-hidden">
@@ -240,8 +312,8 @@
 
     <!-- CONTENEDOR PRINCIPAL -->
     <div class="flex-1 flex flex-col min-w-0">
-      <header class="bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800/80 sticky top-0 z-20">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-4 h-14 flex items-center justify-between gap-2">
+      <header class="bg-white/75 dark:bg-[#070709]/80 backdrop-blur-xl border-b border-zinc-200/70 dark:border-white/[0.06] sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span id="mobile-logo-badge" class="hidden w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 items-center justify-center shrink-0">
               <i data-lucide="wallet" class="w-4 h-4"></i>
@@ -265,7 +337,7 @@
                 <span class="text-amber-600 dark:text-amber-400 font-medium">BIN: <span id="badge-binance">1080</span></span>
               </button>
 
-              <button type="button" onclick="abrirModalRapido('gasto')" title="Registro rápido (Gasto, Ingreso o Urgente)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
+              <button type="button" onclick="abrirModalRapido('gasto')" title="Registro rápido (Gasto, Ingreso o Urgente)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 text-xs font-semibold shadow-sm transition">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline">Nuevo</span>
               </button>
@@ -303,24 +375,24 @@
         <div id="notificaciones-suscripciones" class="space-y-2.5"></div>
 
         <!-- HERO FINANCIERO + KPIS COMPACTOS: SOLO VISIBLE EN PANEL FINANCIERO -->
-        <section id="finanzas-kpi-cards" class="space-y-3">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <section id="finanzas-kpi-cards" class="space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- TARJETA PROTAGONISTA: BALANCE EN MANO + SALUD DE QUINCENA -->
-            <div class="lg:col-span-6 bg-gradient-to-br from-emerald-500/12 via-white to-white dark:from-emerald-500/15 dark:via-zinc-900/90 dark:to-zinc-950 border border-emerald-500/35 p-5 rounded-2xl shadow-sm flex flex-col justify-between gap-4">
-              <div class="flex items-start justify-between gap-3">
+            <div class="lux-hero lg:col-span-6 p-6 rounded-3xl flex flex-col justify-between gap-5">
+              <div class="flex items-start justify-between gap-3 relative z-10">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Balance en Mano (<span class="q-label">Q1</span>)</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Balance en Mano · <span class="q-label">Q1</span></span>
                   </div>
-                  <p id="card-tengo-hoy" class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white mt-2 tabular">$0.00</p>
-                  <p id="card-tengo-hoy-bs" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 tabular">≈ 0.00 Bs (Binance)</p>
+                  <p id="card-tengo-hoy" class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-zinc-950 dark:text-white mt-2.5 tabular">$0.00</p>
+                  <p id="card-tengo-hoy-bs" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 tabular">≈ 0.00 Bs (Binance)</p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="abrirModalConvertidor()" title="Convertidor rápido $ ↔ Bs" class="p-2 rounded-xl bg-white/80 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/40 text-zinc-600 dark:text-zinc-300 transition">
+                  <button type="button" onclick="abrirModalConvertidor()" title="Convertidor rápido $ ↔ Bs" class="p-2 rounded-full bg-zinc-100/80 dark:bg-white/[0.06] hover:bg-zinc-200/80 dark:hover:bg-white/[0.12] text-zinc-600 dark:text-zinc-300 transition">
                     <i data-lucide="calculator" class="w-4 h-4"></i>
                   </button>
-                  <button type="button" onclick="editarSaldoHoy()" title="Actualizar dinero real en mano" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 transition">
+                  <button type="button" onclick="editarSaldoHoy()" title="Actualizar dinero real en mano" class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-full bg-zinc-100/80 dark:bg-white/[0.06] hover:bg-zinc-200/80 dark:hover:bg-white/[0.12] text-zinc-700 dark:text-zinc-200 transition">
                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                     <span>Ajustar</span>
                   </button>
@@ -328,69 +400,69 @@
               </div>
 
               <!-- BARRA DE SALUD DE QUINCENA -->
-              <div class="bg-white/70 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-3 space-y-1.5">
+              <div class="relative z-10 pt-3 border-t border-zinc-200/70 dark:border-white/[0.06] space-y-2">
                 <div class="flex items-center justify-between text-xs tabular">
-                  <span class="text-zinc-500 font-medium">Salud de <span class="q-label">Q1</span> · Libre estimado</span>
-                  <span id="hero-libre-estimado" class="font-bold text-emerald-600 dark:text-emerald-400">$0.00</span>
+                  <span class="text-zinc-500 font-medium">Libre estimado (<span class="q-label">Q1</span>)</span>
+                  <span id="hero-libre-estimado" class="font-semibold text-emerald-600 dark:text-emerald-400">$0.00</span>
                 </div>
-                <div class="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div class="w-full h-1.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.08] overflow-hidden">
                   <div id="hero-salud-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
                 </div>
                 <div class="flex items-center justify-between text-[11px] text-zinc-500 tabular">
                   <span id="hero-salud-detalle">Calculando flujo de quincena...</span>
-                  <span id="hero-salud-pct" class="font-semibold">0%</span>
+                  <span id="hero-salud-pct" class="font-medium">0%</span>
                 </div>
               </div>
             </div>
 
             <!-- 3 KPIS COMPACTOS A LA DERECHA -->
-            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-3">
-              <button type="button" onclick="navegar('chatter', 'Ingresos y Extras')" class="text-left bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 hover:border-indigo-500/45 p-4 rounded-2xl shadow-sm transition flex flex-col justify-between">
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <button type="button" onclick="navegar('chatter', 'Ingresos y Extras')" class="lux-card lux-card-interactive text-left p-5 rounded-3xl flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <span class="text-xs font-medium text-zinc-500">Por Cobrar</span>
-                  <span class="p-1.5 rounded-xl bg-indigo-500/10 text-indigo-500"><i data-lucide="arrow-down-circle" class="w-4 h-4"></i></span>
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Por Cobrar</span>
+                  <i data-lucide="arrow-down-left" class="w-4 h-4 text-indigo-400"></i>
                 </div>
-                <div class="mt-3">
-                  <p id="card-por-cobrar-hero" class="text-xl sm:text-2xl font-bold tracking-tight text-indigo-600 dark:text-indigo-400 tabular">$0.00</p>
-                  <p class="text-[11px] text-zinc-500 mt-1">Sueldo + extras (<span class="q-label">Q1</span>)</p>
+                <div class="mt-4">
+                  <p id="card-por-cobrar-hero" class="font-display text-2xl font-bold tracking-tight text-zinc-900 dark:text-white tabular">$0.00</p>
+                  <p class="text-[11px] text-zinc-500 mt-1">Base + extras (<span class="q-label">Q1</span>)</p>
                 </div>
               </button>
 
-              <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="text-left bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 hover:border-rose-500/45 p-4 rounded-2xl shadow-sm transition flex flex-col justify-between">
+              <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="lux-card lux-card-interactive text-left p-5 rounded-3xl flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <span class="text-xs font-medium text-zinc-500">Gastos (<span class="q-label">Q1</span>)</span>
-                  <span class="p-1.5 rounded-xl bg-rose-500/10 text-rose-500"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Gastos (<span class="q-label">Q1</span>)</span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-rose-400"></i>
                 </div>
-                <div class="mt-3">
-                  <p id="card-gastos-q" class="text-xl sm:text-2xl font-bold tracking-tight text-rose-500 tabular">$0.00</p>
-                  <p class="text-[11px] text-zinc-500 mt-1">Ver desglose →</p>
+                <div class="mt-4">
+                  <p id="card-gastos-q" class="font-display text-2xl font-bold tracking-tight text-zinc-900 dark:text-white tabular">$0.00</p>
+                  <p class="text-[11px] text-rose-500/80 mt-1">Ver desglose →</p>
                 </div>
               </button>
 
-              <button type="button" onclick="navegar('deudas', 'Deudas · Activas', 'ACTIVAS')" class="text-left bg-white dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 hover:border-amber-500/45 p-4 rounded-2xl shadow-sm transition flex flex-col justify-between">
+              <button type="button" onclick="navegar('deudas', 'Deudas · Activas', 'ACTIVAS')" class="lux-card lux-card-interactive text-left p-5 rounded-3xl flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-2 w-full">
-                  <span class="text-xs font-medium text-zinc-500">Deuda Global</span>
-                  <span class="p-1.5 rounded-xl bg-amber-500/10 text-amber-500"><i data-lucide="credit-card" class="w-4 h-4"></i></span>
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Deuda Global</span>
+                  <i data-lucide="credit-card" class="w-4 h-4 text-amber-400"></i>
                 </div>
-                <div class="mt-3">
-                  <p id="card-deudas" class="text-xl sm:text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400 tabular">$0.00</p>
+                <div class="mt-4">
+                  <p id="card-deudas" class="font-display text-2xl font-bold tracking-tight text-zinc-900 dark:text-white tabular">$0.00</p>
                   <p class="text-[11px] text-zinc-500 mt-1">Saldo pendiente →</p>
                 </div>
               </button>
 
-              <!-- BARRA DE CONTROL DE QUINCENA INTEGRADA EN EL BLOQUE DERECHO -->
-              <div class="sm:col-span-3 bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 px-3.5 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-zinc-500 font-medium">Quincena <strong class="q-label text-zinc-800 dark:text-zinc-200">Q1</strong></span>
+              <!-- BARRA DE CONTROL DE QUINCENA MINIMALISTA -->
+              <div class="lux-card sm:col-span-3 px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-zinc-500 font-medium">Quincena <strong class="q-label text-zinc-900 dark:text-zinc-100">Q1</strong></span>
                 <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="descargarRespaldoJSON()" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
-                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-500"></i>
+                  <button type="button" onclick="descargarRespaldoJSON()" class="px-3 py-1.5 rounded-full bg-zinc-100/80 dark:bg-white/[0.05] hover:bg-zinc-200/80 dark:hover:bg-white/[0.1] font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-zinc-500"></i>
                     <span>Respaldo</span>
                   </button>
-                  <button type="button" onclick="copiarResumenQuincena()" id="btn-copiar-resumen" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium flex items-center gap-1.5">
-                    <i data-lucide="copy" class="w-3.5 h-3.5 text-sky-500"></i>
+                  <button type="button" onclick="copiarResumenQuincena()" id="btn-copiar-resumen" class="px-3 py-1.5 rounded-full bg-zinc-100/80 dark:bg-white/[0.05] hover:bg-zinc-200/80 dark:hover:bg-white/[0.1] font-medium flex items-center gap-1.5 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-zinc-500"></i>
                     <span id="txt-copiar-resumen">Resumen</span>
                   </button>
-                  <button type="button" onclick="abrirAsistenteCierreQuincena()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5">
+                  <button type="button" onclick="abrirAsistenteCierreQuincena()" class="px-3.5 py-1.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1.5 transition">
                     <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
                     <span>Cerrar <span class="q-label">Q1</span></span>
                   </button>
@@ -400,43 +472,43 @@
           </div>
         </section>
 
-        <!-- VISTA 1: PANEL FINANCIERO (DASHBOARD BENTO GRID) -->
-        <section id="sec-dashboard" class="tab-sec space-y-4">
-          <!-- ACCESOS RÁPIDOS COMPACTOS -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button type="button" onclick="abrirModalRapido('gasto')" class="bg-white hover:bg-zinc-100/80 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3 rounded-2xl text-left transition flex items-center gap-2.5">
-              <span class="p-2 rounded-xl bg-rose-500/10 text-rose-500 shrink-0"><i data-lucide="minus-circle" class="w-4 h-4"></i></span>
-              <div class="min-w-0"><p class="text-xs font-semibold truncate">Gasto rápido</p><p class="text-[11px] text-zinc-500 truncate">En 5 segundos</p></div>
+        <!-- VISTA 1: PANEL FINANCIERO (DASHBOARD BENTO GRID MINIMALISTA) -->
+        <section id="sec-dashboard" class="tab-sec space-y-5">
+          <!-- ACCESOS RÁPIDOS TIPO CÁPSULA -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="abrirModalRapido('gasto')" class="lux-pill px-3.5 py-2 rounded-full text-xs font-medium flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span>Anotar gasto</span>
             </button>
-            <button type="button" onclick="abrirModalRapido('ingreso')" class="bg-white hover:bg-zinc-100/80 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3 rounded-2xl text-left transition flex items-center gap-2.5">
-              <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-500 shrink-0"><i data-lucide="plus-circle" class="w-4 h-4"></i></span>
-              <div class="min-w-0"><p class="text-xs font-semibold truncate">Ingreso / Extra</p><p class="text-[11px] text-zinc-500 truncate">Comisión o 100%</p></div>
+            <button type="button" onclick="abrirModalRapido('ingreso')" class="lux-pill px-3.5 py-2 rounded-full text-xs font-medium flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Registrar ingreso</span>
             </button>
-            <button type="button" onclick="navegar('compras', 'Lo que Quiero Comprar')" class="bg-white hover:bg-zinc-100/80 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 border border-zinc-200 dark:border-zinc-800/80 p-3 rounded-2xl text-left transition flex items-center gap-2.5">
-              <span class="p-2 rounded-xl bg-pink-500/10 text-pink-500 shrink-0"><i data-lucide="shopping-cart" class="w-4 h-4"></i></span>
-              <div class="min-w-0"><p class="text-xs font-semibold truncate">Quiero comprar</p><p class="text-[11px] text-zinc-500 truncate">Metas y apartados</p></div>
+            <button type="button" onclick="navegar('compras', 'Lo que Quiero Comprar')" class="lux-pill px-3.5 py-2 rounded-full text-xs font-medium flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-zinc-400"></i>
+              <span>Quiero comprar</span>
             </button>
-            <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="bg-white hover:bg-zinc-100/80 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 border border-emerald-500/30 p-3 rounded-2xl text-left transition flex items-center gap-2.5">
-              <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500 shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-              <div class="min-w-0"><p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 truncate">Planificador IA</p><p class="text-[11px] text-zinc-500 truncate">Estrategia de pagos</p></div>
+            <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="lux-pill px-3.5 py-2 rounded-full text-xs font-medium flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-500"></i>
+              <span>Planificador IA</span>
             </button>
           </div>
 
           <!-- BENTO GRID PRINCIPAL DE 2 COLUMNAS -->
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <!-- COLUMNA IZQUIERDA (8 COLS): GRÁFICAS, ACTIVIDAD Y PLAN IA COLAPSABLE -->
+            <!-- COLUMNA IZQUIERDA (8 COLS): GRÁFICAS, HISTORIAL, ACTIVIDAD Y PLAN IA -->
             <div class="xl:col-span-8 space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">Proporción de Dinero (<span class="q-label">Q1</span>)</h3>
-                  <div class="h-56 relative flex items-center justify-center">
+                <div class="lux-card rounded-3xl p-5">
+                  <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500 mb-3.5">Proporción de Dinero · <span class="q-label">Q1</span></h3>
+                  <div class="h-52 relative flex items-center justify-center">
                     <canvas id="chart-resumen"></canvas>
                     <p id="chart-res-empty" class="hidden text-xs text-zinc-500 absolute">Sin montos activos en esta quincena.</p>
                   </div>
                 </div>
-                <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-3">Gastos por Categoría (<span class="q-label">Q1</span>)</h3>
-                  <div class="h-56 relative flex items-center justify-center">
+                <div class="lux-card rounded-3xl p-5">
+                  <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500 mb-3.5">Gastos por Categoría · <span class="q-label">Q1</span></h3>
+                  <div class="h-52 relative flex items-center justify-center">
                     <canvas id="chart-categorias"></canvas>
                     <p id="chart-cat-empty" class="hidden text-xs text-zinc-500 absolute">Sin gastos registrados en esta quincena.</p>
                   </div>
@@ -444,13 +516,13 @@
               </div>
 
               <!-- EVOLUCIÓN DE QUINCENAS (HISTORIAL) -->
-              <div id="dash-historial-card" class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
-                <div class="flex items-center justify-between gap-2 mb-3">
+              <div id="dash-historial-card" class="lux-card rounded-3xl p-5">
+                <div class="flex items-center justify-between gap-2 mb-3.5">
                   <div>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Evolución de Quincenas</h3>
-                    <p class="text-[11px] text-zinc-500">Comparativa de ingresos vs. gastos (quincenas cerradas + actual)</p>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Evolución de Quincenas</h3>
+                    <p class="text-xs text-zinc-500 mt-0.5">Ingresos vs. gastos a lo largo del tiempo</p>
                   </div>
-                  <span id="dash-hist-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 tabular">Actual</span>
+                  <span id="dash-hist-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 tabular">En curso</span>
                 </div>
                 <div class="h-52 relative flex items-center justify-center">
                   <canvas id="chart-historial"></canvas>
@@ -460,55 +532,55 @@
 
               <!-- ACTIVIDAD RECIENTE Y DEUDAS -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                <div class="lux-card rounded-3xl p-5">
                   <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Últimos Gastos (<span class="q-label">Q1</span>)</h3>
-                    <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:underline">Ver todos</button>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Últimos Gastos · <span class="q-label">Q1</span></h3>
+                    <button type="button" onclick="navegar('gastos', 'Gastos · Todos', 'TODOS')" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">Ver todos</button>
                   </div>
-                  <div id="dash-gastos-preview" class="divide-y divide-zinc-200 dark:divide-zinc-800/60 text-sm"></div>
+                  <div id="dash-gastos-preview" class="divide-y divide-zinc-200/60 dark:divide-white/[0.06] text-sm"></div>
                 </div>
-                <div class="bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+                <div class="lux-card rounded-3xl p-5">
                   <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Deudas Activas</h3>
-                    <button type="button" onclick="navegar('deudas', 'Deudas · Activas', 'ACTIVAS')" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">Gestionar</button>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Deudas Activas</h3>
+                    <button type="button" onclick="navegar('deudas', 'Deudas · Activas', 'ACTIVAS')" class="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white transition">Gestionar</button>
                   </div>
-                  <div id="dash-deudas-preview" class="divide-y divide-zinc-200 dark:divide-zinc-800/60 text-sm"></div>
+                  <div id="dash-deudas-preview" class="divide-y divide-zinc-200/60 dark:divide-white/[0.06] text-sm"></div>
                 </div>
               </div>
 
-              <!-- DESPLEGABLE DEL PLAN DE PAGO IA (COMPACTO POR DEFECTO) -->
-              <details id="dash-plan-ia-card" class="plan-group bg-white dark:bg-zinc-900/50 border border-emerald-500/30 rounded-2xl p-4 sm:p-5">
+              <!-- DESPLEGABLE DEL PLAN DE PAGO IA -->
+              <details id="dash-plan-ia-card" class="plan-group lux-card rounded-3xl p-5">
                 <summary class="flex flex-wrap items-center justify-between gap-2 select-none">
-                  <div class="flex items-center gap-2.5">
-                    <span class="p-2 rounded-xl bg-emerald-500/15 text-emerald-500"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
+                  <div class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-emerald-500/12 text-emerald-500 flex items-center justify-center"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
                     <div>
-                      <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Plan de Pago por Apartados (<span class="q-label">Q1</span>)</h3>
-                      <p class="text-xs text-zinc-500">Toca aquí para desplegar o gestionar tu checklist de pagos</p>
+                      <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-700 dark:text-zinc-200">Plan de Pago · <span class="q-label">Q1</span></h3>
+                      <p class="text-xs text-zinc-500">Despliega para gestionar tus pagos paso a paso</p>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 text-xs">
-                    <span id="dash-plan-progreso" class="font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg tabular">0/0 hechos</span>
+                    <span id="dash-plan-progreso" class="font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full tabular">0/0 hechos</span>
                     <i data-lucide="chevron-down" class="plan-chev w-4 h-4 text-zinc-400 transition-transform"></i>
                   </div>
                 </summary>
 
-                <div class="mt-4 pt-3.5 border-t border-zinc-200/80 dark:border-zinc-800/80 space-y-3.5">
+                <div class="mt-4 pt-4 border-t border-zinc-200/70 dark:border-white/[0.06] space-y-3.5">
                   <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <button type="button" onclick="pasarPlanCargadoAlDashboard()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 font-semibold">Pasar plan IA</button>
-                    <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 font-medium">Planificador IA</button>
-                    <button type="button" onclick="limpiarCompletadosPlanDashboard()" title="Quitar los ya marcados" class="px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500">Limpiar hechos</button>
-                    <button type="button" onclick="borrarPlanDashboard()" title="Borrar plan de esta quincena" class="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 ml-auto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    <button type="button" onclick="pasarPlanCargadoAlDashboard()" class="px-3 py-1.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-medium">Pasar plan IA</button>
+                    <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] font-medium">Planificador IA</button>
+                    <button type="button" onclick="limpiarCompletadosPlanDashboard()" title="Quitar los ya marcados" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] text-zinc-500">Limpiar hechos</button>
+                    <button type="button" onclick="borrarPlanDashboard()" title="Borrar plan de esta quincena" class="p-1.5 rounded-full text-zinc-400 hover:text-rose-500 ml-auto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
 
                   <form onsubmit="agregarPasoPlanManual(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <select id="dash-plan-seccion-select" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs outline-none font-medium shrink-0">
+                    <select id="dash-plan-seccion-select" class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.08] rounded-xl px-3 py-2 text-xs outline-none font-medium shrink-0">
                       <option value="Aparta primero">Aparta primero</option>
                       <option value="Paga / abona hoy">Paga / abona hoy</option>
                       <option value="Al cobrar quincena">Al cobrar quincena</option>
                       <option value="Compras y pendientes">Compras y pendientes</option>
                     </select>
-                    <input type="text" id="dash-plan-nuevo-texto" placeholder="Añadir pendiente dentro del apartado..." class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
-                    <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0">Añadir</button>
+                    <input type="text" id="dash-plan-nuevo-texto" placeholder="Añadir pendiente dentro del apartado..." class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-white/[0.08] rounded-xl px-3 py-2 text-xs outline-none focus:border-emerald-500">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold shrink-0">Añadir</button>
                   </form>
 
                   <div id="dash-plan-checklist" class="space-y-2.5 text-sm"></div>
@@ -516,59 +588,59 @@
               </details>
             </div>
 
-            <!-- COLUMNA DERECHA (4 COLS): PAGOS POR RECIBIR, RADAR PRÓXIMOS PAGOS Y META DE INGRESOS -->
+            <!-- COLUMNA DERECHA (4 COLS): POR RECIBIR, RADAR, PRESUPUESTOS Y META -->
             <div class="xl:col-span-4 space-y-4">
               <!-- PAGOS POR RECIBIR -->
-              <div id="dash-por-recibir-card" class="bg-white dark:bg-zinc-900/50 border border-indigo-500/30 rounded-2xl p-4 space-y-3">
+              <div id="dash-por-recibir-card" class="lux-card rounded-3xl p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-xl bg-indigo-500/15 text-indigo-500"><i data-lucide="arrow-down-circle" class="w-4 h-4"></i></span>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Por Recibir (<span class="q-label">Q1</span>)</h3>
+                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Por Recibir · <span class="q-label">Q1</span></h3>
                   </div>
-                  <button type="button" onclick="editarSalarioRapido()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Sueldo Base</button>
+                  <button type="button" onclick="editarSalarioRapido()" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] transition">Sueldo Base</button>
                 </div>
                 <div id="lista-por-recibir" class="space-y-2 text-sm"></div>
               </div>
 
-              <!-- RADAR DE PRÓXIMOS PAGOS (SUSCRIPCIONES + URGENTES) -->
-              <div id="dash-radar-pagos-card" class="bg-white dark:bg-zinc-900/50 border border-rose-500/25 rounded-2xl p-4 space-y-3">
+              <!-- RADAR DE PRÓXIMOS PAGOS -->
+              <div id="dash-radar-pagos-card" class="lux-card rounded-3xl p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-xl bg-rose-500/15 text-rose-500"><i data-lucide="bell-ring" class="w-4 h-4"></i></span>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">Radar de Pagos</h3>
+                    <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Radar de Pagos</h3>
                   </div>
-                  <button type="button" onclick="abrirModalRapido('urgente')" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400">+ Urgente</button>
+                  <button type="button" onclick="abrirModalRapido('urgente')" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] transition">+ Urgente</button>
                 </div>
                 <div id="dash-radar-pagos" class="space-y-2 text-xs">
                   <p class="text-zinc-500 py-2">Sin pagos próximos urgentes.</p>
                 </div>
               </div>
 
-              <!-- PRESUPUESTO POR CATEGORÍA (TOPES CON ALERTAS) -->
-              <div id="dash-presupuestos-card" class="bg-white dark:bg-zinc-900/50 border border-amber-500/25 rounded-2xl p-4 space-y-3">
+              <!-- PRESUPUESTO POR CATEGORÍA -->
+              <div id="dash-presupuestos-card" class="lux-card rounded-3xl p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-xl bg-amber-500/15 text-amber-500"><i data-lucide="gauge" class="w-4 h-4"></i></span>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Presupuestos (<span class="q-label">Q1</span>)</h3>
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Presupuestos · <span class="q-label">Q1</span></h3>
                   </div>
-                  <button type="button" onclick="abrirModalPresupuestos()" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700">Topes</button>
+                  <button type="button" onclick="abrirModalPresupuestos()" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] transition">Topes</button>
                 </div>
-                <div id="dash-presupuestos-lista" class="space-y-2.5 text-xs"></div>
+                <div id="dash-presupuestos-lista" class="space-y-3 text-xs"></div>
               </div>
 
-              <!-- META QUINCENAL Y MENSUAL DE INGRESOS -->
-              <div id="dash-meta-ingresos-card" class="bg-white dark:bg-zinc-900/50 border border-sky-500/30 rounded-2xl p-4 space-y-3">
+              <!-- META DE INGRESOS -->
+              <div id="dash-meta-ingresos-card" class="lux-card rounded-3xl p-5 space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-xl bg-sky-500/15 text-sky-500"><i data-lucide="target" class="w-4 h-4"></i></span>
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">Meta de Ingresos</h3>
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    <h3 class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-500">Meta de Ingresos</h3>
                   </div>
                   <div class="flex items-center gap-1.5">
-                    <button type="button" id="btn-editar-meta" onclick="toggleModoEditarMeta()" class="px-2 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-[11px] font-semibold flex items-center gap-1">
-                      <i data-lucide="pencil" class="w-3 h-3 text-sky-500"></i>
+                    <button type="button" id="btn-editar-meta" onclick="toggleModoEditarMeta()" class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium flex items-center gap-1 transition">
+                      <i data-lucide="pencil" class="w-3 h-3 text-zinc-400"></i>
                       <span id="txt-editar-meta">Editar</span>
                     </button>
-                    <button type="button" onclick="pedirAnalisisMetaIA()" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-600 dark:text-sky-400 text-[11px] font-semibold flex items-center gap-1">
+                    <button type="button" onclick="pedirAnalisisMetaIA()" class="px-2.5 py-1 rounded-full bg-sky-500/12 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 text-[11px] font-medium flex items-center gap-1 transition">
                       <i data-lucide="sparkles" class="w-3 h-3"></i>
                       <span>IA</span>
                     </button>
@@ -576,39 +648,39 @@
                 </div>
 
                 <!-- PROGRESO VISUAL DE META -->
-                <div class="space-y-1.5">
+                <div class="space-y-2">
                   <div class="flex items-center justify-between text-xs tabular">
-                    <span id="meta-estado-badge" class="font-semibold text-sky-600 dark:text-sky-400">Calculando...</span>
-                    <strong id="meta-deberia-ganar-q" class="text-base font-bold text-sky-500">$0.00</strong>
+                    <span id="meta-estado-badge" class="font-medium text-zinc-500">Calculando...</span>
+                    <strong id="meta-deberia-ganar-q" class="font-display text-lg font-bold text-zinc-900 dark:text-white">$0.00</strong>
                   </div>
-                  <div class="w-full h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                  <div class="w-full h-1.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.08] overflow-hidden">
                     <div id="meta-progreso-bar" class="h-full rounded-full bg-sky-500 transition-all duration-500" style="width: 0%"></div>
                   </div>
                   <p id="meta-deberia-ganar-mes" class="text-[11px] text-zinc-500 tabular">Mensual ref: $0.00</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                  <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-2.5">
+                <div class="grid grid-cols-2 gap-2.5 text-xs">
+                  <div class="bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.06] rounded-2xl p-3">
                     <span class="text-[11px] text-zinc-500 block">Mercado / Q</span>
-                    <p id="meta-mercado-vista" class="text-sm font-bold tabular mt-0.5">$200.00</p>
+                    <p id="meta-mercado-vista" class="text-sm font-semibold tabular mt-0.5">$200.00</p>
                     <div id="meta-mercado-edit-box" class="hidden mt-1.5">
-                      <input type="number" id="meta-mercado-q" step="1" min="0" value="200" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-semibold tabular outline-none focus:border-sky-500">
+                      <input type="number" id="meta-mercado-q" step="1" min="0" value="200" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1 text-xs font-semibold tabular outline-none focus:border-sky-500">
                     </div>
                   </div>
-                  <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-2.5">
+                  <div class="bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.06] rounded-2xl p-3">
                     <span class="text-[11px] text-zinc-500 block">Imprevistos</span>
-                    <p id="meta-pct-vista" class="text-sm font-bold tabular mt-0.5">20%</p>
+                    <p id="meta-pct-vista" class="text-sm font-semibold tabular mt-0.5">20%</p>
                     <div id="meta-pct-edit-box" class="hidden mt-1.5">
-                      <input type="number" id="meta-imprevisto-pct" step="1" min="0" max="200" value="20" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 rounded-lg px-2 py-1 text-xs font-semibold tabular outline-none focus:border-sky-500">
+                      <input type="number" id="meta-imprevisto-pct" step="1" min="0" max="200" value="20" oninput="actualizarMetaIngresosUI()" class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-1 text-xs font-semibold tabular outline-none focus:border-sky-500">
                     </div>
                   </div>
                 </div>
 
-                <div class="bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800/80 rounded-xl p-3 text-[11px] space-y-1 tabular">
+                <div class="bg-zinc-50/80 dark:bg-white/[0.02] border border-zinc-200/70 dark:border-white/[0.05] rounded-2xl p-3 text-[11px] space-y-1 tabular">
                   <p id="meta-desglose-lineas" class="text-zinc-600 dark:text-zinc-300"></p>
                   <p id="meta-analisis-pct" class="text-sky-600 dark:text-sky-400 font-medium"></p>
                   <p id="meta-comparativa-actual" class="text-zinc-500"></p>
-                  <div id="meta-ia-respuesta" class="hidden pt-2 mt-1.5 border-t border-zinc-200/80 dark:border-zinc-800/80 text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed"></div>
+                  <div id="meta-ia-respuesta" class="hidden pt-2 mt-1.5 border-t border-zinc-200/70 dark:border-white/[0.06] text-zinc-700 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed"></div>
                 </div>
               </div>
             </div>
