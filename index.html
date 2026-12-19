@@ -3812,28 +3812,20 @@
       if (mCh === 'BS_BCV') document.getElementById('ch-tasa').value = tBcv;
       if (mCh === 'BS_EURO') document.getElementById('ch-tasa').value = tEur;
 
-      document.getElementById('card-tengo-hoy').innerText = fmtMonto('$' + m.saldoHoy.toFixed(2));
-      document.getElementById('card-tengo-hoy-bs').innerText = montosOcultos
-        ? '≈ **** Bs (Binance)'
-        : `≈ ${(m.saldoHoy * tBin).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs (Binance)`;
-      document.getElementById('card-deudas').innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
-      const cardGastosQ = document.getElementById('card-gastos-q');
-      if (cardGastosQ) cardGastosQ.innerText = fmtMonto('$' + m.sumGastosTotal.toFixed(2));
-
-      const cardPorCobrarHero = document.getElementById('card-por-cobrar-hero');
-      if (cardPorCobrarHero) cardPorCobrarHero.innerText = fmtMonto('$' + (m.porCobrarQ || 0).toFixed(2));
+      animarMonto(document.getElementById('card-tengo-hoy'), m.saldoHoy, { prefijo: '$', decimales: 2 });
+      animarMonto(document.getElementById('card-tengo-hoy-bs'), m.saldoHoy * tBin, { prefijo: '≈ ', sufijo: ' Bs (Binance)', decimales: 2, locale: 'es-VE', ocultarTexto: '≈ **** Bs (Binance)' });
+      animarMonto(document.getElementById('card-deudas'), m.deudaGlobal, { prefijo: '$', decimales: 2 });
+      animarMonto(document.getElementById('card-gastos-q'), m.sumGastosTotal, { prefijo: '$', decimales: 2 });
+      animarMonto(document.getElementById('card-por-cobrar-hero'), m.porCobrarQ || 0, { prefijo: '$', decimales: 2 });
 
       renderizarHeroSalud(m);
       renderizarRadarPagos();
       renderizarPresupuestos(m);
       renderizarGraficoHistorial(m);
 
-      const chTotalEl = document.getElementById('ch-total-quincena');
-      if (chTotalEl) chTotalEl.innerText = fmtMonto('$' + m.sumCom.toFixed(2));
-      const gsTotalEl = document.getElementById('gs-total-quincena');
-      if (gsTotalEl) gsTotalEl.innerText = fmtMonto('$' + m.sumGastosTotal.toFixed(2));
-      const dbTotalEl = document.getElementById('db-total-pendiente');
-      if (dbTotalEl) dbTotalEl.innerText = fmtMonto('$' + m.deudaGlobal.toFixed(2));
+      animarMonto(document.getElementById('ch-total-quincena'), m.sumCom, { prefijo: '$', decimales: 2 });
+      animarMonto(document.getElementById('gs-total-quincena'), m.sumGastosTotal, { prefijo: '$', decimales: 2 });
+      animarMonto(document.getElementById('db-total-pendiente'), m.deudaGlobal, { prefijo: '$', decimales: 2 });
 
       sincronizarInputsMetaDesdeStorage();
       actualizarMetaIngresosUI();
@@ -4367,6 +4359,66 @@
         });
     }
 
+    /* ===== ANIMACIÓN SUAVE DE CONTEO DE MONTOS (60FPS) ===== */
+    const _animacionesMontos = new WeakMap();
+    function animarMonto(el, valorFinal, opts = {}) {
+      if (!el) return;
+      const {
+        prefijo = '$',
+        sufijo = '',
+        decimales = 2,
+        locale = null,
+        duracion = 680,
+        signoNegativo = false,
+        ocultarTexto = '****'
+      } = opts;
+
+      const prevRaf = _animacionesMontos.get(el);
+      if (prevRaf) cancelAnimationFrame(prevRaf);
+
+      if (montosOcultos) {
+        el.innerText = ocultarTexto;
+        el.dataset.lastVal = '';
+        return;
+      }
+
+      const target = Number(valorFinal) || 0;
+      const formatear = v => {
+        const neg = signoNegativo && v < 0;
+        const abs = Math.abs(v);
+        const numStr = locale
+          ? abs.toLocaleString(locale, { minimumFractionDigits: decimales, maximumFractionDigits: decimales })
+          : abs.toFixed(decimales);
+        return (neg ? '-' : '') + prefijo + numStr + sufijo;
+      };
+
+      const hasPrev = el.dataset.lastVal !== undefined && el.dataset.lastVal !== '';
+      const inicio = hasPrev ? Number(el.dataset.lastVal) : 0;
+
+      if (hasPrev && Math.abs(inicio - target) < 0.005) {
+        el.innerText = formatear(target);
+        return;
+      }
+
+      el.dataset.lastVal = String(target);
+      const t0 = performance.now();
+
+      function paso(ahora) {
+        const progreso = Math.min(1, (ahora - t0) / duracion);
+        const ease = 1 - Math.pow(1 - progreso, 3);
+        const actual = inicio + (target - inicio) * ease;
+        el.innerText = formatear(actual);
+        if (progreso < 1) {
+          _animacionesMontos.set(el, requestAnimationFrame(paso));
+        } else {
+          el.innerText = formatear(target);
+          _animacionesMontos.delete(el);
+        }
+      }
+
+      _animacionesMontos.set(el, requestAnimationFrame(paso));
+    }
+
     /* ===== NUEVOS WIDGETS FINTECH BENTO ===== */
     function renderizarHeroSalud(m) {
       const urgentes = (typeof obtenerUrgentes === 'function' ? obtenerUrgentes() : []).filter(u => !u.pagado);
@@ -4382,8 +4434,8 @@
       const elPct = document.getElementById('hero-salud-pct');
       if (!elLibre || !elBar) return;
 
-      elLibre.innerText = fmtMonto((libre < 0 ? '-$' : '$') + Math.abs(libre).toFixed(2));
-      elLibre.className = `font-bold ${libre >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`;
+      animarMonto(elLibre, libre, { prefijo: '$', decimales: 2, signoNegativo: true });
+      elLibre.className = `font-semibold ${libre >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`;
       elBar.style.width = pctLibre + '%';
       elBar.className = `h-full rounded-full transition-all duration-500 ${pctLibre >= 35 ? 'bg-emerald-500' : pctLibre >= 15 ? 'bg-amber-500' : 'bg-rose-500'}`;
       elDet.innerText = montosOcultos
