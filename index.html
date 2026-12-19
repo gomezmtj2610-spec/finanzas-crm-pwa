@@ -4544,11 +4544,11 @@
         const info = calcularDiasHastaCorte(s.fecha_corte);
         if (info && info.dias <= 15) {
           items.push({
+            id: s.id,
             tipo: 'Suscripción',
             titulo: s.nombre || 'Suscripción',
-            monto: Number(s.monto) || 0,
-            dias: info.dias,
-            accion: () => navegar('suscripciones', 'Suscripciones')
+            monto: Number(s.monto_usd ?? s.monto) || 0,
+            dias: info.dias
           });
         }
       });
@@ -4563,11 +4563,11 @@
           dias = Math.round((f.getTime() - hoyMid.getTime()) / (1000 * 60 * 60 * 24));
         }
         items.push({
+          id: u.id,
           tipo: 'Urgente',
           titulo: u.concepto || 'Compromiso',
           monto: Math.max(0, (Number(u.total ?? u.monto) || 0) - (Number(u.abonado) || 0)),
-          dias,
-          accion: () => navegar('deudas', 'Deudas · Activas', 'ACTIVAS')
+          dias
         });
       });
 
@@ -4579,19 +4579,78 @@
 
       cont.innerHTML = items.slice(0, 5).map(it => {
         const badgeTxt = it.dias < 0 ? `Vencido (${Math.abs(it.dias)}d)` : it.dias === 0 ? 'Vence hoy' : `En ${it.dias}d`;
-        const badgeCls = it.dias <= 2 ? 'bg-rose-500/15 text-rose-500' : it.dias <= 5 ? 'bg-amber-500/15 text-amber-500' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500';
+        const badgeCls = it.dias <= 2 ? 'bg-rose-500/15 text-rose-500' : it.dias <= 5 ? 'bg-amber-500/15 text-amber-500' : 'bg-zinc-200 dark:bg-white/[0.08] text-zinc-500 dark:text-zinc-400';
+        const btnAccion = it.tipo === 'Suscripción'
+          ? `<button type="button" onclick="confirmarPagoSuscripcion('${it.id}')" title="Registrar gasto, descontar de Balance en Mano y pasar al próximo mes" class="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold transition shrink-0">Confirmar</button>`
+          : `<button type="button" onclick="pagarUrgenteCompleto('${it.id}')" title="Saldar compromiso urgente" class="px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-[10px] font-semibold transition shrink-0">Pagar</button>`;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.06]">
             <div class="min-w-0">
               <p class="font-semibold truncate">${it.titulo}</p>
-              <p class="text-[11px] text-zinc-500">${it.tipo}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] text-zinc-500">${it.tipo}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${badgeCls}">${badgeTxt}</span>
+              </div>
             </div>
             <div class="text-right shrink-0 tabular flex items-center gap-2">
-              <span class="font-bold">${fmtMonto('$' + it.monto.toFixed(2))}</span>
-              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${badgeCls}">${badgeTxt}</span>
+              <span class="font-bold text-xs">${fmtMonto('$' + it.monto.toFixed(2))}</span>
+              ${btnAccion}
             </div>
           </div>`;
       }).join('');
+    }
+
+    async function confirmarPagoSuscripcion(id) {
+      const sub = (estado.suscripciones || []).find(s => String(s.id) === String(id));
+      if (!sub) return;
+      const monto = Number(sub.monto_usd ?? sub.monto) || 0;
+      const nombre = sub.nombre || 'Suscripción';
+
+      if (!confirm(`¿Confirmar pago de "${nombre}" ($${monto.toFixed(2)})?\n\n• Se registrará en Gastos (${quincenaActiva})\n• Se descontará de tu Balance en Mano\n• Su fecha de corte avanzará automáticamente al próximo mes`)) return;
+
+      const hoy = new Date().toISOString().split('T')[0];
+      const saldoAntes = getSaldoQuincenaActual();
+      setLoader(true, `Confirmando pago de ${nombre}...`);
+
+      try {
+        if (monto > 0) {
+          const rGasto = await llamarBackend("agregarGasto", {
+            data: {
+              fecha: hoy,
+              quincena: quincenaActiva,
+              tipo: 'Gasto Variable',
+              categoria: 'Internet / Servicios',
+              descripcion: `Suscripción: ${nombre}`,
+              estado_pago: 'PAGADO_HOY',
+              descontar_de_mano: true,
+              direccion: 'USD_DIRECT',
+              modo_moneda: 'USD_DIRECT',
+              monto_usd: monto,
+              monto_bs: 0,
+              tasa: 1
+            },
+            usuario: usuarioActual.usuario
+          });
+          estado = typeof rGasto === "string" ? JSON.parse(rGasto) : rGasto;
+
+          const saldoDespues = getSaldoQuincenaActual();
+          if (Math.abs(saldoDespues - saldoAntes) < 0.01) {
+            const nuevoSaldo = Math.max(0, Number((saldoAntes - monto).toFixed(2)));
+            const rSaldo = await llamarBackend("actualizarSaldoQuincena", { nuevoSaldo, quincena: quincenaActiva, usuario: usuarioActual.usuario });
+            estado = typeof rSaldo === "string" ? JSON.parse(rSaldo) : rSaldo;
+          }
+        }
+
+        const rRenov = await llamarBackend("renovarSuscripcion", { id: sub.id, usuario: usuarioActual.usuario });
+        estado = typeof rRenov === "string" ? JSON.parse(rRenov) : rRenov;
+        guardarCacheEstado(estado);
+        renderizarTodo();
+        setLoader(false);
+        mostrarToast(`"${nombre}" pagada (-$${monto.toFixed(2)}) y renovada para el próximo mes.`, 'ok');
+      } catch (err) {
+        setLoader(false);
+        mostrarToast('Error al confirmar suscripción: ' + err.message, 'error');
+      }
     }
 
     function abrirModalRapido(tab = 'gasto') {
