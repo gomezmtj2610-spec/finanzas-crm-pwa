@@ -381,9 +381,10 @@
             <div class="lux-hero lg:col-span-6 p-6 rounded-3xl flex flex-col justify-between gap-5">
               <div class="flex items-start justify-between gap-3 relative z-10">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                     <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Balance en Mano · <span class="q-label">Q1</span></span>
+                    <span id="hero-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 dark:bg-white/[0.07] text-zinc-600 dark:text-zinc-300">Analizando...</span>
                   </div>
                   <p id="card-tengo-hoy" class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-zinc-950 dark:text-white mt-2.5 tabular">$0.00</p>
                   <p id="card-tengo-hoy-bs" class="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5 tabular">≈ 0.00 Bs (Binance)</p>
@@ -412,6 +413,7 @@
                   <span id="hero-salud-detalle">Calculando flujo de quincena...</span>
                   <span id="hero-salud-pct" class="font-medium">0%</span>
                 </div>
+                <p id="hero-diagnostico-txt" class="text-[11px] text-zinc-600 dark:text-zinc-300 pt-1 leading-relaxed"></p>
               </div>
             </div>
 
@@ -4518,6 +4520,59 @@
         ? 'Flujo protegido (modo privado)'
         : `Disponible $${recursos.toFixed(0)} · Por pagar $${pendientesPagar.toFixed(0)}`;
       elPct.innerText = pctLibre + '% libre';
+
+      // Semáforo de salud financiera (Números rojos / Ajustado / Holgura) según gastos y deudas
+      const pill = document.getElementById('hero-status-pill');
+      const diag = document.getElementById('hero-diagnostico-txt');
+      if (pill && diag) {
+        const deuda = Number(m.deudaGlobal) || 0;
+        let estadoTxt = 'Holgura saludable';
+        let pillCls = 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400';
+        let dotCls = 'bg-emerald-500';
+        let msg = '';
+
+        if (libre < 0) {
+          estadoTxt = 'En números rojos';
+          pillCls = 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
+          dotCls = 'bg-rose-500';
+          msg = montosOcultos
+            ? 'Compromisos superan tu disponible actual.'
+            : `Te faltan $${Math.abs(libre).toFixed(2)} para cubrir gastos pendientes${deuda > 0 ? ` (además tienes $${deuda.toFixed(0)} en deudas)` : ''}. Frena gastos variables.`;
+        } else if (recursos === 0 && deuda > 0) {
+          estadoTxt = 'Sin liquidez · Con deuda';
+          pillCls = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+          dotCls = 'bg-amber-500';
+          msg = montosOcultos
+            ? 'Sin saldo registrado en esta quincena.'
+            : `Aún sin saldo en ${quincenaActiva} y con $${deuda.toFixed(2)} en deudas por saldar.`;
+        } else if (pctLibre < 20 || libre < 30) {
+          estadoTxt = 'Ajustado';
+          pillCls = 'bg-amber-500/15 text-amber-600 dark:text-amber-400';
+          dotCls = 'bg-amber-500';
+          msg = montosOcultos
+            ? 'Margen ajustado tras cubrir compromisos.'
+            : `Cubres gastos con $${libre.toFixed(2)} de margen${deuda > 0 ? ` frente a $${deuda.toFixed(0)} en deudas` : ''}. Margen estrecho para extras.`;
+        } else if (deuda > 0) {
+          const abonoSug = Math.min(deuda, Number((libre * 0.4).toFixed(2)));
+          estadoTxt = 'Con holgura · Deuda activa';
+          pillCls = 'bg-sky-500/15 text-sky-600 dark:text-sky-400';
+          dotCls = 'bg-sky-500';
+          msg = montosOcultos
+            ? 'Buena holgura tras gastos; deuda activa.'
+            : `Tienes $${libre.toFixed(2)} libres tras gastos · Puedes abonar ~$${abonoSug.toFixed(0)} a tus $${deuda.toFixed(0)} de deuda y conservar colchón.`;
+        } else {
+          estadoTxt = 'Holgura saludable';
+          pillCls = 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400';
+          dotCls = 'bg-emerald-500';
+          msg = montosOcultos
+            ? 'Finanzas sanas y sin deudas pendientes.'
+            : `Sin deudas y con $${libre.toFixed(2)} libres (${pctLibre}%). Excelente margen para ahorrar o metas.`;
+        }
+
+        pill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${pillCls}`;
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span><span>${estadoTxt}</span>`;
+        diag.innerText = msg;
+      }
 
       // Actualizar barra de progreso de Meta de Ingresos si existe
       const metaQEl = document.getElementById('meta-deberia-ganar-q');
