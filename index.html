@@ -566,8 +566,14 @@
 
                 <div class="mt-4 pt-4 border-t border-zinc-200/70 dark:border-white/[0.06] space-y-3.5">
                   <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <button type="button" onclick="pasarPlanCargadoAlDashboard()" class="px-3 py-1.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-medium">Pasar plan IA</button>
-                    <button type="button" onclick="navegar('ia', 'Planificador IA · Gemini')" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] font-medium">Planificador IA</button>
+                    <button type="button" id="btn-regenerar-plan-ia" onclick="pedirPlanIA(true)" class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 font-semibold flex items-center gap-1.5 transition">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      <span>Generar / Actualizar con IA</span>
+                    </button>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 font-medium cursor-pointer select-none">
+                      <input type="checkbox" id="chk-auto-plan-ia" checked onchange="toggleAutoPlanIA(this.checked)" class="rounded text-emerald-500">
+                      <span>Auto IA</span>
+                    </label>
                     <button type="button" onclick="limpiarCompletadosPlanDashboard()" title="Quitar los ya marcados" class="px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200 dark:hover:bg-white/[0.1] text-zinc-500">Limpiar hechos</button>
                     <button type="button" onclick="borrarPlanDashboard()" title="Borrar plan de esta quincena" class="p-1.5 rounded-full text-zinc-400 hover:text-rose-500 ml-auto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
@@ -3607,6 +3613,7 @@
           guardarCacheEstado(parsed);
           renderizarTodo();
           setLoader(false);
+          verificarYGenerarPlanIAAutomatico();
         })
         .catch(err => {
           setLoader(false);
@@ -3633,6 +3640,7 @@
       document.getElementById('ch-quincena').value = q;
       document.getElementById('gs-quincena').value = q;
       renderizarTodo();
+      verificarYGenerarPlanIAAutomatico();
     }
 
     function toggleModalidadIngreso() {
@@ -4339,23 +4347,91 @@
         .catch(err => { setLoader(false); alert(err.message); });
     }
 
-    function pedirPlanIA() {
+    let _planAutoEnCurso = false;
+    const _planAutoIntentadoQ = {};
+
+    function isAutoPlanIAActivo() {
+      const val = localStorage.getItem('auto_plan_ia_activo');
+      return val === null ? true : val === 'true';
+    }
+
+    function toggleAutoPlanIA(activo) {
+      localStorage.setItem('auto_plan_ia_activo', activo ? 'true' : 'false');
+      if (activo) {
+        _planAutoIntentadoQ[quincenaActiva] = false;
+        verificarYGenerarPlanIAAutomatico();
+      }
+      mostrarToast(activo ? 'Plan de pagos automático con IA activado.' : 'Plan automático desactivado (puedes generarlo manual).', 'info');
+    }
+
+    function verificarYGenerarPlanIAAutomatico() {
+      const chk = document.getElementById('chk-auto-plan-ia');
+      if (chk) chk.checked = isAutoPlanIAActivo();
+      if (!isAutoPlanIAActivo() || !usuarioActual || _planAutoEnCurso) return;
+
+      const grupos = obtenerPlanGrupos();
+      const totalItems = grupos.reduce((acc, g) => acc + ((g.items && g.items.length) || 0), 0);
+      if (totalItems > 0) return; // Ya existe un plan activo en esta quincena, no sobrescribir
+      if (_planAutoIntentadoQ[quincenaActiva]) return;
+
+      const m = calcularMetricasQuincena();
+      const tieneActividad = (m.saldoHoy > 0 || m.porCobrarQ > 0 || m.sumGastosTotal > 0 || m.deudaGlobal > 0);
+      if (!tieneActividad) return;
+
+      _planAutoIntentadoQ[quincenaActiva] = true;
+      pedirPlanIA(false, true);
+    }
+
+    function pedirPlanIA(desdeDashboard = false, silencioso = false) {
+      if (_planAutoEnCurso) return;
+      _planAutoEnCurso = true;
+
       const box = document.getElementById('resultado-ia');
+      const btnDash = document.getElementById('btn-regenerar-plan-ia');
       const cfg = obtenerConfigMeta();
       const urgentes = obtenerUrgentes();
-      box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
+
+      if (box) box.innerHTML = '<span class="text-emerald-500">Armando tu plan concreto de pagos y compras...</span>';
+      if (btnDash) {
+        btnDash.disabled = true;
+        btnDash.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Generando con IA...</span>';
+        lucide.createIcons();
+      }
+      if (silencioso) {
+        setLoader(true, `Armando plan de pagos IA (${quincenaActiva})...`);
+      }
+
       llamarBackend("generarPlanIA", { quincena: quincenaActiva, usuario: usuarioActual.usuario, metaCfg: cfg, urgentes }, 35000)
         .then(data => {
+          _planAutoEnCurso = false;
+          if (silencioso) setLoader(false);
+          if (btnDash) {
+            btnDash.disabled = false;
+            btnDash.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Generar / Actualizar con IA</span>';
+            lucide.createIcons();
+          }
           const parsed = typeof data === "string" ? JSON.parse(data) : data;
           if (parsed.error) {
-            box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${parsed.error}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
+            if (box) box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${parsed.error}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
+            if (desdeDashboard) mostrarToast('Error IA: ' + parsed.error, 'error');
           } else {
-            box.innerText = parsed.plan;
+            if (box) box.innerText = parsed.plan;
             importarPlanIAaDashboard(parsed.plan);
+            const det = document.getElementById('dash-plan-ia-card');
+            if (det && desdeDashboard) det.open = true;
+            mostrarToast(`✨ Plan de pagos IA generado automáticamente para ${quincenaActiva}.`, 'ok');
           }
         })
         .catch(err => {
-          box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${err.message}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
+          _planAutoEnCurso = false;
+          if (silencioso) setLoader(false);
+          if (btnDash) {
+            btnDash.disabled = false;
+            btnDash.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Generar / Actualizar con IA</span>';
+            lucide.createIcons();
+          }
+          if (box) box.innerHTML = `<div class="space-y-2"><p class="text-rose-500 font-medium">Error: ${err.message}</p><button type="button" onclick="pedirPlanIA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Reintentar</button></div>`;
+          if (desdeDashboard) mostrarToast('Error IA: ' + err.message, 'error');
         });
     }
 
